@@ -917,12 +917,33 @@ export default function StaffCbt() {
     setOcrWarnings([]);
     try {
       setUploadProgress('Reading the paper with AI — this can take a moment on a long paper…');
+
       const formData = new FormData();
       formData.append('file', uploadFile);
 
-      const res = await api.upload<any>(endpoints.staff.cbtExtract, formData);
-      const questions: ParsedQuestion[] = res?.data?.questions ?? [];
-      setOcrWarnings(res?.data?.warnings ?? []);
+      // Send multipart directly to the Railway backend — bypassing the Next.js
+      // proxy entirely. Every proxy layer (rewrite, route handler) buffers or
+      // re-encodes the body in a way that corrupts the multipart boundary,
+      // causing NestJS's FileInterceptor to see an empty upload.
+      const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
+      const token = (await import('@/lib/auth')).auth.getToken();
+
+      const res = await fetch(
+        `${backendUrl.replace(/\/+$/, '')}/staff/cbt/extract-questions`,
+        {
+          method: 'POST',
+          headers: {
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: formData,   // browser sets Content-Type + boundary automatically
+        },
+      );
+
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.message ?? `Upload failed (${res.status})`);
+
+      const questions: ParsedQuestion[] = json?.data?.questions ?? [];
+      setOcrWarnings(json?.data?.warnings ?? []);
       setParsedQuestions(questions);
 
       if (!questions.length) toast.error('No questions could be detected in the document');
