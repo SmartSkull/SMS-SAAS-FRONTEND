@@ -28,11 +28,11 @@ export default function PromotionsPage() {
   const [loadingStudents, setLoadingStudents] = useState(false);
 
   // Transfer state
-  const [transferFromClass, setTransferFromClass] = useState('');
-  const [transferStudent, setTransferStudent]     = useState('');
-  const [transferTo, setTransferTo]               = useState('');
-  const [transferStudents, setTransferStudents]   = useState<any[]>([]);
-  const [loadingTransfer, setLoadingTransfer]     = useState(false);
+  const [transferFromClass, setTransferFromClass]   = useState('');
+  const [transferSelectedIds, setTransferSelectedIds] = useState<Set<string>>(new Set());
+  const [transferTo, setTransferTo]                 = useState('');
+  const [transferStudents, setTransferStudents]     = useState<any[]>([]);
+  const [loadingTransfer, setLoadingTransfer]       = useState(false);
 
   useEffect(() => {
     api.get<ApiResponse<ClassInfo[]>>(endpoints.admin.promotionClasses)
@@ -54,9 +54,9 @@ export default function PromotionsPage() {
 
   // Load students for transfer tab when source class changes
   useEffect(() => {
-    if (tab !== 'transfer' || !transferFromClass) { setTransferStudents([]); setTransferStudent(''); return; }
+    if (tab !== 'transfer' || !transferFromClass) { setTransferStudents([]); setTransferSelectedIds(new Set()); return; }
     setLoadingTransfer(true);
-    setTransferStudent('');
+    setTransferSelectedIds(new Set());
     api.get<ApiResponse<any>>(endpoints.admin.students, { class: classes.find(c => c.id === transferFromClass)?.name, per_page: '200' })
       .then(r => setTransferStudents(r.data ?? []))
       .catch(() => toast.error('Failed to load students'))
@@ -89,15 +89,18 @@ export default function PromotionsPage() {
   };
 
   const handleTransfer = async () => {
-    if (!transferStudent || !transferTo) return toast.error('Select student and destination class');
+    if (!transferSelectedIds.size || !transferTo) return toast.error('Select at least one student and a destination class');
     setActing(true);
     try {
-      const r = await api.post<ApiResponse<any>>(endpoints.admin.promotionTransfer, { studentId: transferStudent, toClassId: transferTo });
-      toast.success(r.message ?? 'Transferred successfully');
-      // Refresh class counts and reset all transfer state
+      let count = 0;
+      for (const studentId of transferSelectedIds) {
+        await api.post<ApiResponse<any>>(endpoints.admin.promotionTransfer, { studentId, toClassId: transferTo });
+        count++;
+      }
+      toast.success(`${count} student(s) transferred successfully`);
       const updated = await api.get<ApiResponse<ClassInfo[]>>(endpoints.admin.promotionClasses);
       setClasses(updated.data ?? []);
-      setTransferFromClass(''); setTransferStudents([]); setTransferStudent(''); setTransferTo('');
+      setTransferFromClass(''); setTransferStudents([]); setTransferSelectedIds(new Set()); setTransferTo('');
     } catch (e: any) { toast.error(e?.message ?? 'Failed to transfer'); }
     finally { setActing(false); }
   };
@@ -226,7 +229,7 @@ export default function PromotionsPage() {
         {/* ── Transfer Student ── */}
         {tab === 'transfer' && (
           <div className="space-y-5">
-            <p className="text-sm text-gray-600">Move a single student from their current class to a different class.</p>
+            <p className="text-sm text-gray-600">Select one or more students from a class and move them to a different class.</p>
 
             {/* Step 1 — Source class */}
             <div>
@@ -238,43 +241,64 @@ export default function PromotionsPage() {
               </select>
             </div>
 
-            {/* Step 2 — Pick student from that class */}
+            {/* Step 2 — Pick students (multi-select checkboxes) */}
             {transferFromClass && (
               <div>
-                <label className="text-xs font-semibold text-gray-500 uppercase mb-1.5 block">Step 2 — Select Student</label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-semibold text-gray-500 uppercase">Step 2 — Select Students</label>
+                  {!loadingTransfer && transferStudents.length > 0 && (
+                    <button
+                      onClick={() => setTransferSelectedIds(
+                        transferSelectedIds.size === transferStudents.length
+                          ? new Set()
+                          : new Set(transferStudents.map((s: any) => s.student_id))
+                      )}
+                      className="text-xs text-blue-600 font-semibold hover:text-blue-700">
+                      {transferSelectedIds.size === transferStudents.length ? 'Deselect all' : 'Select all'}
+                    </button>
+                  )}
+                </div>
+
                 {loadingTransfer ? (
-                  <div className="space-y-2">{[...Array(3)].map((_, i) => <div key={i} className="h-10 bg-gray-100 rounded-xl animate-pulse" />)}</div>
+                  <div className="space-y-2">{[...Array(4)].map((_, i) => <div key={i} className="h-10 bg-gray-100 rounded-xl animate-pulse" />)}</div>
                 ) : transferStudents.length === 0 ? (
                   <p className="text-sm text-gray-400 text-center py-4">No students in this class.</p>
                 ) : (
-                  <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
-                    {transferStudents.map((s: any) => (
-                      <label key={s.student_id}
-                        className={clsx(
-                          'flex items-center gap-3 px-4 py-2.5 rounded-xl border cursor-pointer transition',
-                          transferStudent === s.student_id
-                            ? 'border-blue-400 bg-blue-50'
-                            : 'border-gray-100 hover:bg-gray-50'
-                        )}>
-                        <input
-                          type="radio"
-                          name="transfer-student"
-                          value={s.student_id}
-                          checked={transferStudent === s.student_id}
-                          onChange={() => setTransferStudent(s.student_id)}
-                          className="accent-blue-600"
-                        />
-                        <span className="text-sm font-medium text-gray-800">{s.firstname} {s.lastname}</span>
-                        <span className="text-xs text-gray-400 ml-auto">{s.student_id}</span>
-                      </label>
-                    ))}
-                  </div>
+                  <>
+                    <p className="text-xs text-gray-400 mb-2">{transferSelectedIds.size} of {transferStudents.length} selected</p>
+                    <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                      {transferStudents.map((s: any) => (
+                        <label key={s.student_id}
+                          className={clsx(
+                            'flex items-center gap-3 px-4 py-2.5 rounded-xl border cursor-pointer transition',
+                            transferSelectedIds.has(s.student_id)
+                              ? 'border-blue-400 bg-blue-50'
+                              : 'border-gray-100 hover:bg-gray-50'
+                          )}>
+                          <input
+                            type="checkbox"
+                            checked={transferSelectedIds.has(s.student_id)}
+                            onChange={() => {
+                              setTransferSelectedIds(prev => {
+                                const next = new Set(prev);
+                                next.has(s.student_id) ? next.delete(s.student_id) : next.add(s.student_id);
+                                return next;
+                              });
+                            }}
+                            className="accent-blue-600"
+                          />
+                          <span className="text-sm font-medium text-gray-800">{s.firstname} {s.lastname}</span>
+                          <span className="text-xs text-gray-400 ml-auto">{s.student_id}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </>
                 )}
               </div>
             )}
 
-            {/* Step 3 — Destination class */}
-            {transferStudent && (
+            {/* Step 3 — Destination class (only appears once at least one student is selected) */}
+            {transferSelectedIds.size > 0 && (
               <div>
                 <label className="text-xs font-semibold text-gray-500 uppercase mb-1.5 block">Step 3 — Transfer To</label>
                 <select value={transferTo} onChange={e => setTransferTo(e.target.value)}
@@ -288,23 +312,20 @@ export default function PromotionsPage() {
             )}
 
             {/* Summary */}
-            {transferStudent && transferTo && (() => {
-              const student = transferStudents.find(s => s.student_id === transferStudent);
-              const destClass = classes.find(c => c.id === transferTo);
-              return (
-                <div className="flex items-center gap-3 bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-sm text-blue-800">
-                  <UserCheck size={15} className="shrink-0" />
-                  <span>
-                    <strong>{student?.firstname} {student?.lastname}</strong> will be moved to{' '}
-                    <strong>{destClass?.name}</strong>.
-                  </span>
-                </div>
-              );
-            })()}
+            {transferSelectedIds.size > 0 && transferTo && (
+              <div className="flex items-center gap-3 bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-sm text-blue-800">
+                <UserCheck size={15} className="shrink-0" />
+                <span>
+                  <strong>{transferSelectedIds.size} student{transferSelectedIds.size > 1 ? 's' : ''}</strong> will be moved to{' '}
+                  <strong>{classes.find(c => c.id === transferTo)?.name}</strong>.
+                </span>
+              </div>
+            )}
 
-            <button onClick={handleTransfer} disabled={acting || !transferStudent || !transferTo}
+            <button onClick={handleTransfer} disabled={acting || !transferSelectedIds.size || !transferTo}
               className="flex items-center gap-2 px-6 py-2.5 btn-brand text-white rounded-xl text-sm font-semibold disabled:opacity-50">
-              <UserCheck size={15} /> {acting ? 'Transferring…' : 'Transfer Student'}
+              <UserCheck size={15} />
+              {acting ? 'Transferring…' : `Transfer ${transferSelectedIds.size || ''} Student${transferSelectedIds.size !== 1 ? 's' : ''}`}
             </button>
           </div>
         )}
