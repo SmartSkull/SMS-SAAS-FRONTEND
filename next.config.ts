@@ -29,8 +29,9 @@ const nextConfig: NextConfig = {
     return {
       beforeFiles: [],
       afterFiles: [
-        // Skip /api/download* and /api/uploads/* — handled by local route.ts files
-        { source: '/api/:path((?!download|uploads).*)', destination: `${API_URL}/:path*` },
+        // Skip /api/download*, /api/uploads/*, and /api/staff/cbt/extract-questions
+        // — handled by local route.ts files
+        { source: '/api/:path((?!download|uploads|staff/cbt/extract-questions).*)', destination: `${API_URL}/:path*` },
       ],
       fallback: [],
     };
