@@ -28,9 +28,11 @@ export default function PromotionsPage() {
   const [loadingStudents, setLoadingStudents] = useState(false);
 
   // Transfer state
-  const [transferStudent, setTransferStudent] = useState('');
-  const [transferTo, setTransferTo]           = useState('');
-  const [allStudents, setAllStudents]         = useState<any[]>([]);
+  const [transferFromClass, setTransferFromClass] = useState('');
+  const [transferStudent, setTransferStudent]     = useState('');
+  const [transferTo, setTransferTo]               = useState('');
+  const [transferStudents, setTransferStudents]   = useState<any[]>([]);
+  const [loadingTransfer, setLoadingTransfer]     = useState(false);
 
   useEffect(() => {
     api.get<ApiResponse<ClassInfo[]>>(endpoints.admin.promotionClasses)
@@ -50,13 +52,16 @@ export default function PromotionsPage() {
       .finally(() => setLoadingStudents(false));
   }, [repeatClass, tab]);
 
-  // Load all students for transfer tab
+  // Load students for transfer tab when source class changes
   useEffect(() => {
-    if (tab !== 'transfer') return;
-    api.get<ApiResponse<any>>(endpoints.admin.students, { per_page: '200' })
-      .then(r => setAllStudents(r.data ?? []))
-      .catch(() => {});
-  }, [tab]);
+    if (tab !== 'transfer' || !transferFromClass) { setTransferStudents([]); setTransferStudent(''); return; }
+    setLoadingTransfer(true);
+    setTransferStudent('');
+    api.get<ApiResponse<any>>(endpoints.admin.students, { class: classes.find(c => c.id === transferFromClass)?.name, per_page: '200' })
+      .then(r => setTransferStudents(r.data ?? []))
+      .catch(() => toast.error('Failed to load students'))
+      .finally(() => setLoadingTransfer(false));
+  }, [transferFromClass, tab]);
 
   const handlePromote = async () => {
     if (!fromClass || !toClass) return toast.error('Select both classes');
@@ -89,7 +94,10 @@ export default function PromotionsPage() {
     try {
       const r = await api.post<ApiResponse<any>>(endpoints.admin.promotionTransfer, { studentId: transferStudent, toClassId: transferTo });
       toast.success(r.message ?? 'Transferred successfully');
-      setTransferStudent(''); setTransferTo('');
+      // Refresh class counts and reset all transfer state
+      const updated = await api.get<ApiResponse<ClassInfo[]>>(endpoints.admin.promotionClasses);
+      setClasses(updated.data ?? []);
+      setTransferFromClass(''); setTransferStudents([]); setTransferStudent(''); setTransferTo('');
     } catch (e: any) { toast.error(e?.message ?? 'Failed to transfer'); }
     finally { setActing(false); }
   };
@@ -219,26 +227,80 @@ export default function PromotionsPage() {
         {tab === 'transfer' && (
           <div className="space-y-5">
             <p className="text-sm text-gray-600">Move a single student from their current class to a different class.</p>
+
+            {/* Step 1 — Source class */}
             <div>
-              <label className="text-xs font-semibold text-gray-500 uppercase mb-1.5 block">Student</label>
-              <select value={transferStudent} onChange={e => setTransferStudent(e.target.value)}
+              <label className="text-xs font-semibold text-gray-500 uppercase mb-1.5 block">Step 1 — Select Source Class</label>
+              <select value={transferFromClass} onChange={e => setTransferFromClass(e.target.value)}
                 className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
-                <option value="">Select student</option>
-                {allStudents.map((s: any) => (
-                  <option key={s.student_id} value={s.student_id}>
-                    {s.firstname} {s.lastname} — {s.class || 'No class'} ({s.student_id})
-                  </option>
-                ))}
+                <option value="">Select class</option>
+                {classes.map(c => <option key={c.id} value={c.id}>{c.name} ({c.studentCount} students)</option>)}
               </select>
             </div>
-            <div>
-              <label className="text-xs font-semibold text-gray-500 uppercase mb-1.5 block">Transfer To</label>
-              <select value={transferTo} onChange={e => setTransferTo(e.target.value)}
-                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
-                <option value="">Select destination class</option>
-                {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-            </div>
+
+            {/* Step 2 — Pick student from that class */}
+            {transferFromClass && (
+              <div>
+                <label className="text-xs font-semibold text-gray-500 uppercase mb-1.5 block">Step 2 — Select Student</label>
+                {loadingTransfer ? (
+                  <div className="space-y-2">{[...Array(3)].map((_, i) => <div key={i} className="h-10 bg-gray-100 rounded-xl animate-pulse" />)}</div>
+                ) : transferStudents.length === 0 ? (
+                  <p className="text-sm text-gray-400 text-center py-4">No students in this class.</p>
+                ) : (
+                  <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                    {transferStudents.map((s: any) => (
+                      <label key={s.student_id}
+                        className={clsx(
+                          'flex items-center gap-3 px-4 py-2.5 rounded-xl border cursor-pointer transition',
+                          transferStudent === s.student_id
+                            ? 'border-blue-400 bg-blue-50'
+                            : 'border-gray-100 hover:bg-gray-50'
+                        )}>
+                        <input
+                          type="radio"
+                          name="transfer-student"
+                          value={s.student_id}
+                          checked={transferStudent === s.student_id}
+                          onChange={() => setTransferStudent(s.student_id)}
+                          className="accent-blue-600"
+                        />
+                        <span className="text-sm font-medium text-gray-800">{s.firstname} {s.lastname}</span>
+                        <span className="text-xs text-gray-400 ml-auto">{s.student_id}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Step 3 — Destination class */}
+            {transferStudent && (
+              <div>
+                <label className="text-xs font-semibold text-gray-500 uppercase mb-1.5 block">Step 3 — Transfer To</label>
+                <select value={transferTo} onChange={e => setTransferTo(e.target.value)}
+                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+                  <option value="">Select destination class</option>
+                  {classes.filter(c => c.id !== transferFromClass).map(c => (
+                    <option key={c.id} value={c.id}>{c.name} ({c.studentCount} students)</option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {/* Summary */}
+            {transferStudent && transferTo && (() => {
+              const student = transferStudents.find(s => s.student_id === transferStudent);
+              const destClass = classes.find(c => c.id === transferTo);
+              return (
+                <div className="flex items-center gap-3 bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-sm text-blue-800">
+                  <UserCheck size={15} className="shrink-0" />
+                  <span>
+                    <strong>{student?.firstname} {student?.lastname}</strong> will be moved to{' '}
+                    <strong>{destClass?.name}</strong>.
+                  </span>
+                </div>
+              );
+            })()}
 
             <button onClick={handleTransfer} disabled={acting || !transferStudent || !transferTo}
               className="flex items-center gap-2 px-6 py-2.5 btn-brand text-white rounded-xl text-sm font-semibold disabled:opacity-50">
