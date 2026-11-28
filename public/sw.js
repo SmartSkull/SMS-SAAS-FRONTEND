@@ -23,6 +23,9 @@ self.addEventListener('fetch', (e) => {
   // "non-JavaScript MIME type" errors).
   if (url.pathname.startsWith('/_next/') || url.pathname.endsWith('.map')) return;
 
+  // Never intercept PWA-critical files — let the browser handle them directly
+  if (url.pathname === '/manifest.webmanifest' || url.pathname === '/sw.js') return;
+
   // Navigations: network-first, fall back to the cached shell when offline
   if (e.request.mode === 'navigate') {
     e.respondWith(

@@ -76,9 +76,11 @@ export default function StudentProfile() {
     { label: 'Blood Group',   key: 'bloodGroup',   type: 'select', group: 'student', options: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] },
   ];
 
-  const getValue = (key: string, group: string) => {
-    if (group === 'student') return profile?.student?.[key] ?? '';
-    return profile?.[key] ?? '';
+  const getValue = (key: string, group: string, type?: string) => {
+    const raw = group === 'student' ? (profile?.student?.[key] ?? '') : (profile?.[key] ?? '');
+    // <input type="date"> requires YYYY-MM-DD — ISO timestamps include time, strip it
+    if (type === 'date' && typeof raw === 'string' && raw.length > 10) return raw.slice(0, 10);
+    return raw;
   };
 
   const setValue = (key: string, group: string, value: string) => {
@@ -138,7 +140,7 @@ export default function StudentProfile() {
                   <label className="text-sm font-medium text-gray-700 block mb-1">{label}</label>
                   {options ? (
                     <select
-                      value={getValue(key, group)}
+                      value={getValue(key, group, type)}
                       onChange={(e) => setValue(key, group, e.target.value)}
                       className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors bg-white"
                     >
@@ -148,7 +150,7 @@ export default function StudentProfile() {
                   ) : (
                     <input
                       type={type}
-                      value={getValue(key, group)}
+                      value={getValue(key, group, type)}
                       onChange={(e) => setValue(key, group, e.target.value)}
                       className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
                     />
