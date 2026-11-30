@@ -1901,8 +1901,11 @@ export default function StaffCbt() {
                           {isNewSection && (
                             <tr key={`section-${i}`} className="bg-amber-50">
                               <td colSpan={10} className="px-3 py-2">
-                                <span className="text-[11px] font-bold text-amber-600 uppercase tracking-wide mr-2">Section {q.sectionOrder}:</span>
-                                <span className="text-xs text-amber-800">{q.sectionLabel}</span>
+                                <span className="text-[11px] font-bold text-amber-600 uppercase tracking-wide mr-2">Section:</span>
+                                <span
+                                  className="text-xs text-amber-800"
+                                  dangerouslySetInnerHTML={{ __html: q.sectionLabel }}
+                                />
                               </td>
                             </tr>
                           )}
@@ -2103,11 +2106,11 @@ export default function StaffCbt() {
                                     {/* Section heading */}
                                     {sectionChanged && (
                                       <div className="bg-amber-50 border-b border-amber-200 px-5 py-2.5">
-                                        <p className="text-[10px] font-bold text-amber-600 uppercase tracking-wide mb-0.5">
-                                          Section (Order: {q.sectionOrder ?? 0})
+                                        <p className="text-[10px] font-bold text-amber-600 uppercase tracking-wide mb-1">
+                                          Section
                                         </p>
                                         <div
-                                          className="text-xs text-amber-900 leading-relaxed prose prose-xs max-w-none"
+                                          className="text-sm font-semibold text-amber-900 leading-relaxed"
                                           dangerouslySetInnerHTML={{ __html: q.sectionLabel }}
                                         />
                                       </div>
