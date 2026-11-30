@@ -64,6 +64,18 @@ function HtmlText({ html, className }: { html: string; className?: string }) {
   );
 }
 
+// Renders a section label stored as plain text with \n line breaks.
+// Converts \n → <br> at render time so the DB never stores raw HTML.
+function SectionLabel({ text, className }: { text: string; className?: string }) {
+  const html = (text ?? '').replace(/\n/g, '<br>');
+  return (
+    <div
+      className={className}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+}
+
 type ManualQ = typeof EMPTY_Q & { savedId?: string }; // savedId = DB id once persisted
 
 const DRAFT_KEY = 'cbt_manual_draft';
@@ -1902,9 +1914,9 @@ export default function StaffCbt() {
                             <tr key={`section-${i}`} className="bg-amber-50">
                               <td colSpan={10} className="px-3 py-2">
                                 <span className="text-[11px] font-bold text-amber-600 uppercase tracking-wide mr-2">Section:</span>
-                                <span
-                                  className="text-xs text-amber-800"
-                                  dangerouslySetInnerHTML={{ __html: q.sectionLabel }}
+                                <SectionLabel
+                                  text={q.sectionLabel}
+                                  className="inline text-xs text-amber-800"
                                 />
                               </td>
                             </tr>
@@ -2109,9 +2121,9 @@ export default function StaffCbt() {
                                         <p className="text-[10px] font-bold text-amber-600 uppercase tracking-wide mb-1">
                                           Section
                                         </p>
-                                        <div
+                                        <SectionLabel
+                                          text={q.sectionLabel}
                                           className="text-sm font-semibold text-amber-900 leading-relaxed"
-                                          dangerouslySetInnerHTML={{ __html: q.sectionLabel }}
                                         />
                                       </div>
                                     )}
