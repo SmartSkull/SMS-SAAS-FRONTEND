@@ -188,6 +188,11 @@ export interface CbtQuestion {
   answer?: string;
   sectionLabel?: string | null;
   sectionOrder?: number;
+  course?: string;
+  optionA?: string;
+  optionB?: string;
+  optionC?: string;
+  optionD?: string;
 }
 
 export interface Payment {

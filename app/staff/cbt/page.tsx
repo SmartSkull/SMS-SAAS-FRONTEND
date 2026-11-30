@@ -2051,111 +2051,175 @@ export default function StaffCbt() {
                       )}
                     </div>
 
-                    {filtered.map((q: any, i: number) => (
-                <div key={q.id}>
-                  {/* Inline edit form */}
-                  {editingId === String(q.id) ? (
-                    <form onSubmit={handleEditSubmit} className="border border-blue-200 rounded-xl p-4 bg-blue-50/30 space-y-3">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm font-semibold text-gray-700">Editing Question {i + 1}</span>
-                        <button type="button" onClick={() => setEditingId(null)} className="text-gray-400 hover:text-gray-600"><X size={16} /></button>
-                      </div>
-                      {/* Section label */}
-                      <div>
-                        <label className="block text-xs font-medium text-gray-500 mb-1">Section / Passage Heading <span className="text-gray-400 font-normal">(optional)</span></label>
-                        <RichTextEditor
-                          value={(editForm as any).sectionLabel ?? ''}
-                          onChange={val => setEditForm(p => ({ ...p, sectionLabel: val } as any))}
-                          placeholder="e.g. Read the passage below and answer questions…"
-                          imageUploadUrl={CBT_IMAGE_UPLOAD_URL}
-                        />
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <label className="text-sm font-medium text-gray-700 shrink-0">Section Order:</label>
-                        <input
-                          type="number" min="0" max="999"
-                          value={(editForm as any).sectionOrder ?? 0}
-                          onChange={e => setEditForm(p => ({ ...p, sectionOrder: parseInt(e.target.value) || 0 } as any))}
-                          className={`w-24 ${SEL_CLS}`}
-                        />
-                        <span className="text-xs text-gray-400">Same number = same group</span>
-                      </div>
-                      <RichTextEditor
-                        value={editForm.question}
-                        onChange={val => setEditForm(p => ({ ...p, question: val }))}
-                        placeholder="Question text…"
-                        imageUploadUrl={CBT_IMAGE_UPLOAD_URL}
-                      />
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {(['option_a', 'option_b', 'option_c', 'option_d'] as const).map((opt) => (
-                          <RichTextEditor
-                            key={opt}
-                            value={editForm[opt]}
-                            onChange={val => setEditForm(p => ({ ...p, [opt]: val }))}
-                            placeholder={`Option ${opt.split('_')[1].toUpperCase()}`}
-                            imageUploadUrl={CBT_IMAGE_UPLOAD_URL}
-                          />
-                        ))}
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <label className="text-sm font-medium text-gray-700 shrink-0">Correct Answer:</label>
-                        <select value={editForm.answer} onChange={e => setEditForm(p => ({ ...p, answer: e.target.value }))} className={SEL_CLS}>
-                          {['A', 'B', 'C', 'D'].map(o => <option key={o} value={o}>{o}</option>)}
-                        </select>
-                        <button type="submit" disabled={editSubmitting}
-                          className="ml-auto btn-brand text-white px-4 py-1.5 rounded-xl text-sm font-medium disabled:opacity-50">
-                          {editSubmitting ? 'Saving…' : 'Save'}
-                        </button>
-                      </div>
-                    </form>
-                  ) : (
-                    <div className={clsx(
-                      'border rounded-xl hover:bg-gray-50 transition-colors overflow-hidden',
-                      selectedIds.has(String(q.id)) ? 'border-blue-300 bg-blue-50/30' : 'border-gray-100'
-                    )}>
-                      {/* Section heading badge — only at start of each section group */}
-                      {q.sectionLabel && (i === 0 || (filtered[i - 1]?.sectionOrder ?? -1) !== (q.sectionOrder ?? 0)) && (
-                        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2">
-                          <p className="text-[10px] font-bold text-amber-600 uppercase tracking-wide mb-0.5">Section Heading (Order: {q.sectionOrder ?? 0})</p>
-                          <div
-                            className="text-xs text-amber-900 leading-relaxed prose prose-xs max-w-none"
-                            dangerouslySetInnerHTML={{ __html: q.sectionLabel! }}
-                          />
-                        </div>
-                      )}
-                      <div className="flex items-start justify-between p-4">
-                      <button
-                        onClick={() => toggleSelect(String(q.id))}
-                        className="mt-0.5 mr-3 shrink-0 text-gray-400 hover:text-blue-600"
-                        aria-label="Select question"
-                      >
-                        {selectedIds.has(String(q.id))
-                          ? <CheckSquare size={16} className="text-blue-600" />
-                          : <Square size={16} />}
-                      </button>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-gray-800">
-                          {i + 1}. <HtmlText html={q.question} className="[&_p]:inline [&_p]:m-0" />
-                        </p>
-                        <div className="grid grid-cols-2 gap-1 mt-2">
-                          {(['A', 'B', 'C', 'D'] as const).map((letter) => (
-                            <p key={letter} className={`text-xs px-2 py-1 rounded-lg ${
-                              q.answer === letter ? 'bg-blue-100 text-blue-700 font-semibold' : 'text-gray-500'
-                            }`}>
-                              {letter}. <HtmlText html={(q as any)[`option${letter}`] ?? ''} className="[&_p]:inline [&_p]:m-0" />
-                            </p>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="flex gap-1 ml-4 shrink-0">
-                        <button onClick={() => openEdit(q)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"><Pencil size={15} /></button>
-                        <button onClick={() => handleDelete(q.id)} className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg"><Trash2 size={15} /></button>
-              </div>
-              </div>
-         </div>
-       )}
-                </div>
-              ))}
+                    {/* ── Grouped by subject ───────────────────────────────── */}
+                    {(() => {
+                      // Build ordered list of unique subjects preserving first-seen order
+                      const subjectOrder: string[] = [];
+                      const bySubject: Record<string, any[]> = {};
+                      for (const q of filtered) {
+                        const subject = q.course ?? 'General';
+                        if (!bySubject[subject]) { bySubject[subject] = []; subjectOrder.push(subject); }
+                        bySubject[subject].push(q);
+                      }
+                      return subjectOrder.map((subject) => {
+                        const subjectQs = bySubject[subject];
+                        return (
+                          <div key={subject} className="rounded-2xl border border-gray-200 overflow-hidden">
+                            {/* Subject header */}
+                            <div className="bg-gradient-to-r from-blue-600 to-blue-500 px-5 py-3 flex items-center justify-between">
+                              <div>
+                                <p className="text-white font-bold text-base tracking-wide uppercase">{subject}</p>
+                                <p className="text-blue-100 text-xs mt-0.5">
+                                  {subjectQs.length} question{subjectQs.length !== 1 ? 's' : ''} · Answer <span className="font-semibold">all</span> questions
+                                </p>
+                              </div>
+                              <span className="bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full">
+                                {subjectQs.length} Qs
+                              </span>
+                            </div>
+
+                            {/* Instructions line */}
+                            <div className="bg-blue-50 border-b border-blue-100 px-5 py-2">
+                              <p className="text-xs text-blue-700 font-medium">
+                                Instructions: Choose the most correct option for each question. Questions are numbered 1–{subjectQs.length} for this subject.
+                              </p>
+                            </div>
+
+                            {/* Questions for this subject */}
+                            <div className="divide-y divide-gray-100">
+                              {subjectQs.map((q: any, qIdx: number) => {
+                                // Per-subject numbering (1-based)
+                                const qNum = qIdx + 1;
+                                // Show section heading when section changes within this subject
+                                const prevQ = subjectQs[qIdx - 1];
+                                const sectionChanged = q.sectionLabel && (qIdx === 0 || (prevQ?.sectionOrder ?? -1) !== (q.sectionOrder ?? 0));
+                                return (
+                                  <div key={q.id}>
+                                    {/* Section heading */}
+                                    {sectionChanged && (
+                                      <div className="bg-amber-50 border-b border-amber-200 px-5 py-2.5">
+                                        <p className="text-[10px] font-bold text-amber-600 uppercase tracking-wide mb-0.5">
+                                          Section (Order: {q.sectionOrder ?? 0})
+                                        </p>
+                                        <div
+                                          className="text-xs text-amber-900 leading-relaxed prose prose-xs max-w-none"
+                                          dangerouslySetInnerHTML={{ __html: q.sectionLabel }}
+                                        />
+                                      </div>
+                                    )}
+
+                                    {/* Inline edit form */}
+                                    {editingId === String(q.id) ? (
+                                      <form onSubmit={handleEditSubmit} className="border border-blue-200 rounded-xl m-3 p-4 bg-blue-50/30 space-y-3">
+                                        <div className="flex items-center justify-between mb-1">
+                                          <span className="text-sm font-semibold text-gray-700">Editing Question {qNum}</span>
+                                          <button type="button" onClick={() => setEditingId(null)} className="text-gray-400 hover:text-gray-600"><X size={16} /></button>
+                                        </div>
+                                        <div>
+                                          <label className="block text-xs font-medium text-gray-500 mb-1">Section / Passage Heading <span className="text-gray-400 font-normal">(optional)</span></label>
+                                          <RichTextEditor
+                                            value={(editForm as any).sectionLabel ?? ''}
+                                            onChange={val => setEditForm(p => ({ ...p, sectionLabel: val } as any))}
+                                            placeholder="e.g. Read the passage below and answer questions…"
+                                            imageUploadUrl={CBT_IMAGE_UPLOAD_URL}
+                                          />
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                          <label className="text-sm font-medium text-gray-700 shrink-0">Section Order:</label>
+                                          <input
+                                            type="number" min="0" max="999"
+                                            value={(editForm as any).sectionOrder ?? 0}
+                                            onChange={e => setEditForm(p => ({ ...p, sectionOrder: parseInt(e.target.value) || 0 } as any))}
+                                            className={`w-24 ${SEL_CLS}`}
+                                          />
+                                          <span className="text-xs text-gray-400">Same number = same group</span>
+                                        </div>
+                                        <RichTextEditor
+                                          value={editForm.question}
+                                          onChange={val => setEditForm(p => ({ ...p, question: val }))}
+                                          placeholder="Question text…"
+                                          imageUploadUrl={CBT_IMAGE_UPLOAD_URL}
+                                        />
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                          {(['option_a', 'option_b', 'option_c', 'option_d'] as const).map((opt) => (
+                                            <RichTextEditor
+                                              key={opt}
+                                              value={editForm[opt]}
+                                              onChange={val => setEditForm(p => ({ ...p, [opt]: val }))}
+                                              placeholder={`Option ${opt.split('_')[1].toUpperCase()}`}
+                                              imageUploadUrl={CBT_IMAGE_UPLOAD_URL}
+                                            />
+                                          ))}
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                          <label className="text-sm font-medium text-gray-700 shrink-0">Correct Answer:</label>
+                                          <select value={editForm.answer} onChange={e => setEditForm(p => ({ ...p, answer: e.target.value }))} className={SEL_CLS}>
+                                            {['A', 'B', 'C', 'D'].map(o => <option key={o} value={o}>{o}</option>)}
+                                          </select>
+                                          <button type="submit" disabled={editSubmitting}
+                                            className="ml-auto btn-brand text-white px-4 py-1.5 rounded-xl text-sm font-medium disabled:opacity-50">
+                                            {editSubmitting ? 'Saving…' : 'Save'}
+                                          </button>
+                                        </div>
+                                      </form>
+                                    ) : (
+                                      <div className={clsx(
+                                        'flex items-start gap-3 px-5 py-4 hover:bg-gray-50 transition-colors',
+                                        selectedIds.has(String(q.id)) ? 'bg-blue-50/40' : ''
+                                      )}>
+                                        {/* Checkbox */}
+                                        <button
+                                          onClick={() => toggleSelect(String(q.id))}
+                                          className="mt-0.5 shrink-0 text-gray-400 hover:text-blue-600"
+                                          aria-label="Select question"
+                                        >
+                                          {selectedIds.has(String(q.id))
+                                            ? <CheckSquare size={16} className="text-blue-600" />
+                                            : <Square size={16} />}
+                                        </button>
+
+                                        {/* Question number badge */}
+                                        <span className="shrink-0 w-7 h-7 rounded-full bg-gray-100 text-gray-600 text-xs font-bold flex items-center justify-center mt-0.5">
+                                          {qNum}
+                                        </span>
+
+                                        {/* Content */}
+                                        <div className="flex-1 min-w-0">
+                                          <p className="text-sm font-medium text-gray-800">
+                                            <HtmlText html={q.question} className="[&_p]:inline [&_p]:m-0" />
+                                          </p>
+                                          <div className="grid grid-cols-2 gap-1 mt-2">
+                                            {(['A', 'B', 'C', 'D'] as const).map((letter) => (
+                                              <p key={letter} className={`text-xs px-2 py-1 rounded-lg ${
+                                                q.answer === letter ? 'bg-green-100 text-green-700 font-semibold' : 'text-gray-500'
+                                              }`}>
+                                                {letter}. <HtmlText html={(q as any)[`option${letter}`] ?? ''} className="[&_p]:inline [&_p]:m-0" />
+                                              </p>
+                                            ))}
+                                          </div>
+                                        </div>
+
+                                        {/* Actions */}
+                                        <div className="flex gap-1 shrink-0">
+                                          <button onClick={() => openEdit(q)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"><Pencil size={15} /></button>
+                                          <button onClick={() => handleDelete(q.id)} className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg"><Trash2 size={15} /></button>
+                                        </div>
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+
+                            {/* Subject footer */}
+                            <div className="bg-gray-50 border-t border-gray-200 px-5 py-2 flex items-center justify-between">
+                              <span className="text-xs text-gray-500">End of <span className="font-semibold">{subject}</span></span>
+                              <span className="text-xs text-gray-400">{subjectQs.length} question{subjectQs.length !== 1 ? 's' : ''}</span>
+                            </div>
+                          </div>
+                        );
+                      });
+                    })()}
                   </>
                 );
               })()}
