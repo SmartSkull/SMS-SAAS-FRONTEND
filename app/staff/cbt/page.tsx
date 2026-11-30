@@ -2051,47 +2051,52 @@ export default function StaffCbt() {
                       )}
                     </div>
 
-                    {/* ── Grouped by subject ───────────────────────────────── */}
+                    {/* ── Grouped by subject + class ──────────────────────── */}
                     {(() => {
-                      // Build ordered list of unique subjects preserving first-seen order
-                      const subjectOrder: string[] = [];
-                      const bySubject: Record<string, any[]> = {};
+                      // Build ordered list of unique "subject — class" groups
+                      const groupOrder: string[] = [];
+                      const byGroup: Record<string, any[]> = {};
                       for (const q of filtered) {
                         const subject = q.course ?? 'General';
-                        if (!bySubject[subject]) { bySubject[subject] = []; subjectOrder.push(subject); }
-                        bySubject[subject].push(q);
+                        const cls = (q as any).class ?? 'All Classes';
+                        const key = `${subject}||${cls}`;
+                        if (!byGroup[key]) { byGroup[key] = []; groupOrder.push(key); }
+                        byGroup[key].push(q);
                       }
-                      return subjectOrder.map((subject) => {
-                        const subjectQs = bySubject[subject];
+                      return groupOrder.map((key) => {
+                        const [subject, cls] = key.split('||');
+                        const groupQs = byGroup[key];
                         return (
-                          <div key={subject} className="rounded-2xl border border-gray-200 overflow-hidden">
-                            {/* Subject header */}
+                          <div key={key} className="rounded-2xl border border-gray-200 overflow-hidden">
+                            {/* Subject + class header */}
                             <div className="bg-gradient-to-r from-blue-600 to-blue-500 px-5 py-3 flex items-center justify-between">
                               <div>
                                 <p className="text-white font-bold text-base tracking-wide uppercase">{subject}</p>
                                 <p className="text-blue-100 text-xs mt-0.5">
-                                  {subjectQs.length} question{subjectQs.length !== 1 ? 's' : ''} · Answer <span className="font-semibold">all</span> questions
+                                  Class: <span className="font-semibold text-white">{cls}</span> &nbsp;·&nbsp;
+                                  {groupQs.length} question{groupQs.length !== 1 ? 's' : ''} · Answer <span className="font-semibold">all</span> questions
                                 </p>
                               </div>
-                              <span className="bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full">
-                                {subjectQs.length} Qs
-                              </span>
+                              <div className="text-right">
+                                <span className="bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full block">
+                                  {groupQs.length} Qs
+                                </span>
+                                <span className="text-blue-100 text-[10px] mt-1 block">{cls}</span>
+                              </div>
                             </div>
 
                             {/* Instructions line */}
                             <div className="bg-blue-50 border-b border-blue-100 px-5 py-2">
                               <p className="text-xs text-blue-700 font-medium">
-                                Instructions: Choose the most correct option for each question. Questions are numbered 1–{subjectQs.length} for this subject.
+                                Instructions: Choose the most correct option for each question. Questions are numbered 1–{groupQs.length} for this subject.
                               </p>
                             </div>
 
-                            {/* Questions for this subject */}
+                            {/* Questions for this group */}
                             <div className="divide-y divide-gray-100">
-                              {subjectQs.map((q: any, qIdx: number) => {
-                                // Per-subject numbering (1-based)
+                              {groupQs.map((q: any, qIdx: number) => {
                                 const qNum = qIdx + 1;
-                                // Show section heading when section changes within this subject
-                                const prevQ = subjectQs[qIdx - 1];
+                                const prevQ = groupQs[qIdx - 1];
                                 const sectionChanged = q.sectionLabel && (qIdx === 0 || (prevQ?.sectionOrder ?? -1) !== (q.sectionOrder ?? 0));
                                 return (
                                   <div key={q.id}>
@@ -2211,10 +2216,12 @@ export default function StaffCbt() {
                               })}
                             </div>
 
-                            {/* Subject footer */}
+                            {/* Group footer */}
                             <div className="bg-gray-50 border-t border-gray-200 px-5 py-2 flex items-center justify-between">
-                              <span className="text-xs text-gray-500">End of <span className="font-semibold">{subject}</span></span>
-                              <span className="text-xs text-gray-400">{subjectQs.length} question{subjectQs.length !== 1 ? 's' : ''}</span>
+                              <span className="text-xs text-gray-500">
+                                End of <span className="font-semibold">{subject}</span> — <span className="font-semibold">{cls}</span>
+                              </span>
+                              <span className="text-xs text-gray-400">{groupQs.length} question{groupQs.length !== 1 ? 's' : ''}</span>
                             </div>
                           </div>
                         );
