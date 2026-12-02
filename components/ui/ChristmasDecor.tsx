@@ -1,36 +1,32 @@
 'use client';
 
 /**
- * Seasonal Christmas decorations for the login page.
+ * Christmas decorations for the login page.
+ * Rendered as absolutely positioned images inside the left (white) panel.
+ * The parent container must have position:relative.
  *
- * - christmas1.svg sits at the bottom-left corner
- * - christmas2.svg sits at the top-right corner
- *
- * Both are fixed-position, non-interactive (pointer-events-none) so they
- * never block the login form, and hidden on very small screens where
- * they would crowd the UI.
+ * christmas1.svg — bottom-left corner
+ * christmas2.svg — top-right corner of the left panel
  */
 export function ChristmasDecor() {
   return (
     <>
-      {/* Bottom-left decoration */}
+      {/* Bottom-left */}
       <img
         src="/images/christmas1.svg"
         alt=""
         aria-hidden="true"
-        className="fixed bottom-0 left-0 z-20 pointer-events-none select-none
-                   w-28 sm:w-36 md:w-44 lg:w-52
-                   opacity-80"
+        className="absolute bottom-0 left-0 pointer-events-none select-none z-10"
+        style={{ width: 180, height: 180 }}
       />
 
-      {/* Snowflakes — anchored top-right over the dark panel where the
-          pale blue flakes are visible. Covers the right half. */}
+      {/* Top-right of the left panel */}
       <img
         src="/images/christmas2.svg"
         alt=""
         aria-hidden="true"
-        className="hidden lg:block fixed top-0 right-0 h-screen w-1/2 z-20
-                   pointer-events-none select-none"
+        className="absolute top-0 right-0 pointer-events-none select-none z-10"
+        style={{ width: 180, height: 180 }}
       />
     </>
   );
