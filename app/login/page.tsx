@@ -3,6 +3,7 @@ import { useLogin } from '@/hooks/useLogin';
 import { normalizeSchoolLogo, useSelectedSchool } from '@/hooks/useSelectedSchool';
 import { getImageUrl } from '@/lib/api';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
+import { ChristmasDecor } from '@/components/ui/ChristmasDecor';
 import type { Role } from '@/types';
 import clsx from 'clsx';
 import { BookOpen, Download, Eye, EyeOff, GraduationCap, MessageSquare, Search, Shield, ShieldCheck, Smartphone, Users } from 'lucide-react';
@@ -210,6 +211,7 @@ export default function LoginPage() {
   if (!school) {
     return (
       <div className="portal-theme min-h-screen w-full flex">
+        <ChristmasDecor />
         {/* Left side - School selection message (50% width on desktop) */}
         <div className="w-full lg:w-1/2 min-h-screen bg-white flex flex-col p-4 lg:p-8 lg:overflow-y-auto relative overflow-hidden">
           <BubbleField variant="light" primaryColor="#2563eb" />
@@ -315,6 +317,7 @@ export default function LoginPage() {
 
   return (
     <div className="portal-theme min-h-screen w-full flex">
+      <ChristmasDecor />
       {/* Left side - Login form (50% width on desktop) */}
       <div className="w-full lg:w-1/2 min-h-screen bg-white flex flex-col p-4 lg:p-8 lg:overflow-y-auto relative overflow-hidden">
         <BubbleField variant="light" primaryColor={primary} />
