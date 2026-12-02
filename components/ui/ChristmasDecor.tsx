@@ -23,15 +23,14 @@ export function ChristmasDecor() {
                    opacity-80"
       />
 
-      {/* Top-right of the left half (over the white form panel) */}
+      {/* Snowflakes — anchored top-right over the dark panel where the
+          pale blue flakes are visible. Covers the right half. */}
       <img
         src="/images/christmas2.svg"
         alt=""
         aria-hidden="true"
-        className="fixed top-0 z-20 pointer-events-none select-none
-                   w-28 sm:w-36 md:w-44 lg:w-52
-                   opacity-80
-                   left-auto right-[50%] lg:right-[50%] max-lg:right-4"
+        className="hidden lg:block fixed top-0 right-0 h-screen w-1/2 z-20
+                   pointer-events-none select-none"
       />
     </>
   );
