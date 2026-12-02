@@ -211,9 +211,9 @@ export default function LoginPage() {
   if (!school) {
     return (
       <div className="portal-theme min-h-screen w-full flex">
+        <ChristmasDecor />
         {/* Left side - School selection message (50% width on desktop) */}
         <div className="w-full lg:w-1/2 min-h-screen bg-white flex flex-col p-4 lg:p-8 lg:overflow-y-auto relative overflow-hidden">
-          <ChristmasDecor />
           <BubbleField variant="light" primaryColor="#2563eb" />
           <div className="w-full max-w-md mx-auto my-auto py-6 lg:py-10 relative z-10">
             <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
@@ -317,9 +317,9 @@ export default function LoginPage() {
 
   return (
     <div className="portal-theme min-h-screen w-full flex">
+      <ChristmasDecor />
       {/* Left side - Login form (50% width on desktop) */}
       <div className="w-full lg:w-1/2 min-h-screen bg-white flex flex-col p-4 lg:p-8 lg:overflow-y-auto relative overflow-hidden">
-        <ChristmasDecor />
         <BubbleField variant="light" primaryColor={primary} />
         <div className="w-full max-w-md mx-auto my-auto py-6 lg:py-10 relative z-10">
           {/* School Header */}
