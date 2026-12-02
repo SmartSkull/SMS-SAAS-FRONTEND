@@ -4,33 +4,40 @@
  * Christmas decorations for the login page.
  *
  * Rendered as fixed-position overlays at the viewport corners so they
- * always sit on top of everything and are never clipped by any panel.
- * pointer-events-none ensures they never block clicks on the form.
+ * always sit on top and are never clipped. pointer-events-none ensures
+ * they never block clicks.
  *
- * christmas1.svg — bottom-left corner
- * christmas2.svg — top-right corner (of the left half on desktop,
- *                  top-right of viewport on mobile)
+ * Responsive: shrinks on mobile so they don't cover the login form —
+ * on small screens the top-right decoration drops to the bottom-right
+ * instead, keeping both corners of the form area clear.
  */
 export function ChristmasDecor() {
   return (
     <>
-      {/* Bottom-left */}
+      {/* Bottom-left — smaller on mobile, semi-transparent */}
       <img
         src="/images/christmas1.svg"
         alt=""
         aria-hidden="true"
-        style={{ width: 260, height: 260 }}
-        className="fixed bottom-0 left-0 z-[999] pointer-events-none select-none"
+        className="fixed bottom-0 left-0 z-[999] pointer-events-none select-none
+                   w-[90px] opacity-70
+                   sm:w-[130px] sm:opacity-80
+                   md:w-[180px]
+                   lg:w-[240px] lg:opacity-100"
       />
 
-      {/* Top-right — on desktop sits at the edge of the left form panel */}
+      {/* Top-right on desktop (edge of the left form panel);
+          bottom-right on mobile so the top of the form stays clear */}
       <img
         src="/images/christmas3.gif"
         alt=""
         aria-hidden="true"
-        className="fixed top-0 z-[999] pointer-events-none select-none
-                   right-0 lg:right-[50%]"
-        style={{ width: 300, height: 300, objectFit: 'contain' }}
+        className="fixed z-[999] pointer-events-none select-none
+                   bottom-0 right-0 w-[90px] opacity-70
+                   sm:w-[130px] sm:opacity-80
+                   md:w-[180px]
+                   lg:top-0 lg:bottom-auto lg:right-[50%] lg:w-[280px] lg:opacity-100"
+        style={{ objectFit: 'contain' }}
       />
     </>
   );
