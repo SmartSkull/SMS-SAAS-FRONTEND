@@ -20,7 +20,7 @@ export function ChristmasDecor() {
         alt=""
         aria-hidden="true"
         style={{ width: 260, height: 260 }}
-        className="fixed bottom-0 left-0 pointer-events-none select-none"
+        className="fixed bottom-0 left-0 z-[999] pointer-events-none select-none"
       />
 
       {/* Top-right — on desktop sits at the edge of the left form panel */}
@@ -29,7 +29,7 @@ export function ChristmasDecor() {
         alt=""
         aria-hidden="true"
         style={{ width: 300, height: 300 }}
-        className="fixed top-0 pointer-events-none select-none
+        className="fixed top-0 z-[999] pointer-events-none select-none
                    right-0 lg:right-[50%]"
       />
     </>
