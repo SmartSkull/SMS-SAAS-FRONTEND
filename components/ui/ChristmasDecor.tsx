@@ -36,7 +36,7 @@ export function ChristmasDecor() {
                    bottom-0 right-0 w-[90px] opacity-70
                    sm:w-[130px] sm:opacity-80
                    md:w-[180px]
-                   lg:top-0 lg:bottom-auto lg:right-[50%] lg:w-[280px] lg:opacity-100"
+                   lg:top-0 lg:bottom-auto lg:right-[50%] lg:w-[200px] lg:opacity-100"
         style={{ objectFit: 'contain' }}
       />
     </>
