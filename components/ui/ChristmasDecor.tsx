@@ -18,7 +18,7 @@ export function ChristmasDecor() {
         src="/images/christmas1.svg"
         alt=""
         aria-hidden="true"
-        className="fixed bottom-0 left-0 z-0 pointer-events-none select-none
+        className="fixed bottom-0 left-0 z-20 pointer-events-none select-none
                    w-28 sm:w-36 md:w-44 lg:w-52
                    opacity-80"
       />
@@ -28,7 +28,7 @@ export function ChristmasDecor() {
         src="/images/christmas2.svg"
         alt=""
         aria-hidden="true"
-        className="fixed top-0 right-0 z-0 pointer-events-none select-none
+        className="fixed top-0 right-0 z-20 pointer-events-none select-none
                    w-28 sm:w-36 md:w-44 lg:w-52
                    opacity-80"
       />
