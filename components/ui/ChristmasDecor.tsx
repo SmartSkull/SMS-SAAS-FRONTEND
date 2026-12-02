@@ -23,14 +23,15 @@ export function ChristmasDecor() {
                    opacity-80"
       />
 
-      {/* Top-right decoration */}
+      {/* Top-right of the left half (over the white form panel) */}
       <img
         src="/images/christmas2.svg"
         alt=""
         aria-hidden="true"
-        className="fixed top-0 right-0 z-20 pointer-events-none select-none
+        className="fixed top-0 z-20 pointer-events-none select-none
                    w-28 sm:w-36 md:w-44 lg:w-52
-                   opacity-80"
+                   opacity-80
+                   left-auto right-[50%] lg:right-[50%] max-lg:right-4"
       />
     </>
   );
