@@ -547,7 +547,21 @@ export default function AdminCbtPage() {
             </select>
           </div>
 
-          {results.length === 0 ? (
+          {resultsLoading ? (
+            <div className="bg-white rounded-2xl card shadow-sm p-4 space-y-3">
+              <p className="text-xs text-gray-400 px-1">Loading results…</p>
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-gray-100">
+                  <div className="w-9 h-9 rounded-full bg-gray-100 animate-pulse shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3 bg-gray-100 rounded animate-pulse w-2/5" />
+                    <div className="h-2.5 bg-gray-50 rounded animate-pulse w-1/4" />
+                  </div>
+                  <div className="h-6 w-14 bg-gray-100 rounded-lg animate-pulse shrink-0" />
+                </div>
+              ))}
+            </div>
+          ) : results.length === 0 ? (
             <div className="bg-white rounded-2xl card shadow-sm p-8">
               <EmptyState icon={BarChart2} message="No CBT results found." card={false} />
             </div>
