@@ -51,12 +51,12 @@ export function OfflineIndicator() {
         
         <div className="space-y-2">
           <h2 className="text-2xl font-black text-gray-900 tracking-tight">
-            {!isOnline ? 'No Connection' : 'Server Down'}
+            {!isOnline ? 'No Connection' : 'Connection Problem'}
           </h2>
           <p className="text-gray-500 leading-relaxed">
-            {!isOnline 
+            {!isOnline
               ? 'Your device is currently offline. Please check your internet settings.'
-              : 'Our servers are temporarily unreachable. We are working on it!'}
+              : 'Unable to reach our servers. Please check your internet connection and try again.'}
           </p>
         </div>
 
