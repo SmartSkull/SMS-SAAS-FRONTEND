@@ -36,14 +36,22 @@ export default function ClassesPage() {
 
   const openModal = async (cls?: SchoolClass) => {
     setName(cls?.name ?? '');
-    setTeacher(cls?.teacher_name ?? '');
     setModal({ open: true, cls });
-    if (!cls && staff.length === 0) {
-      try {
-        const r = await api.get<{ success: boolean; data: Staff[] }>(endpoints.admin.staff, { per_page: '50' });
-        setStaff((r.data ?? []).filter(s => s.staffNo));
-      } catch { toast.error('Failed to load teachers'); }
-    }
+    // Load staff every time — needed for both add and edit
+    try {
+      const r = await api.get<{ success: boolean; data: Staff[] }>(endpoints.admin.staff, { per_page: '200' });
+      const loaded = (r.data ?? []).filter(s => s.staffNo);
+      setStaff(loaded);
+      // Pre-select current teacher by matching their full name to the loaded list
+      if (cls?.teacher_name) {
+        const match = loaded.find(s =>
+          `${s.firstname} ${s.lastname}`.toLowerCase() === cls.teacher_name!.toLowerCase()
+        );
+        setTeacher(match?.staffNo ?? '');
+      } else {
+        setTeacher('');
+      }
+    } catch { toast.error('Failed to load teachers'); }
   };
 
   const save = async () => {
