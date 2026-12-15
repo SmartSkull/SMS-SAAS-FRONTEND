@@ -1351,8 +1351,11 @@ export default function StaffResults() {
 function StudentResultModal({ studentId, session, term, school, onClose }: { studentId: string; session: string; term: string; school?: SchoolProfile | null; onClose: () => void }) {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmRow, setConfirmRow] = useState<any | null>(null);
+  const toast = useToast();
 
-  useEffect(() => {
+  const fetchResults = () => {
     if (!studentId) { setLoading(false); return; }
     setLoading(true);
     api.get<any>(endpoints.staff.results, {
@@ -1362,7 +1365,23 @@ function StudentResultModal({ studentId, session, term, school, onClose }: { stu
     })
       .then(r => setData(r.data))
       .finally(() => setLoading(false));
-  }, [studentId, session, term]);
+  };
+
+  useEffect(() => { fetchResults(); }, [studentId, session, term]);
+
+  const handleDeleteRow = async (row: any) => {
+    setConfirmRow(null);
+    setDeletingId(row.id);
+    try {
+      await api.post(endpoints.staff.resultsDelete, { result_id: row.id });
+      toast.success(`${row.course ?? row.subject?.name} result deleted`);
+      fetchResults();
+    } catch (e: any) {
+      toast.error(e?.message ?? 'Failed to delete result');
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const results: any[] = data?.results ?? [];
   const termLower = term.toLowerCase();
@@ -1450,6 +1469,7 @@ function StudentResultModal({ studentId, session, term, school, onClose }: { stu
                       <th className="px-3 py-3 text-center text-xs font-semibold uppercase bg-amber-600">Avg</th>
                       <th className="px-3 py-3 text-center text-xs font-semibold uppercase">Grade</th>
                       <th className="px-3 py-3 text-center text-xs font-semibold uppercase">Remark</th>
+                      <th className="px-3 py-3 text-center text-xs font-semibold uppercase w-10"></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-50">
@@ -1469,6 +1489,19 @@ function StudentResultModal({ studentId, session, term, school, onClose }: { stu
                             <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${gradeColor(total)}`}>{r.grade}</span>
                           </td>
                           <td className="px-3 py-2.5 text-center text-gray-500 text-xs">{r.remark}</td>
+                          <td className="px-3 py-2.5 text-center">
+                            {deletingId === r.id ? (
+                              <Loader2 size={14} className="animate-spin text-gray-400 mx-auto" />
+                            ) : (
+                              <button
+                                onClick={() => setConfirmRow(r)}
+                                className="p-1 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                title="Delete this result row"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            )}
+                          </td>
                         </tr>
                       );
                     })}
@@ -1573,6 +1606,13 @@ function StudentResultModal({ studentId, session, term, school, onClose }: { stu
           )}
         </div>
       </div>
+      {confirmRow && (
+        <ConfirmModal
+          message={`Delete ${confirmRow.course ?? confirmRow.subject?.name} result for this student? This cannot be undone.`}
+          onConfirm={() => handleDeleteRow(confirmRow)}
+          onCancel={() => setConfirmRow(null)}
+        />
+      )}
     </div>
   );
 }

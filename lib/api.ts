@@ -205,6 +205,7 @@ export const endpoints = {
     registerStudent: '/staff/students',
     student: (id: string) => `/staff/students/${encodeURIComponent(id)}`,
     results: '/staff/results',
+    resultsDelete: '/staff/results/delete-by-id',
     resultsUploadCsv: '/staff/results/upload-csv',
     resultsBulkDelete: '/staff/results/bulk-delete',
     attendance: '/staff/attendance',
