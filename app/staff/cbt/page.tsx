@@ -97,6 +97,8 @@ export default function StaffCbt() {
   const [tab, setTab] = useState<'questions' | 'results' | 'tests' | 'schedules' | 'omr' | 'manual'>('questions');
   const [questions, setQuestions] = useState<CbtQuestion[]>([]);
   const [results, setResults] = useState<CbtResult[]>([]);
+  const [selectedResultIds, setSelectedResultIds] = useState<Set<string>>(new Set());
+  const [bulkDeletingResults, setBulkDeletingResults] = useState(false);
   const [tests, setTests] = useState<CbtTest[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState({ class: '', course: '', session: '', term: '', search: '' });
@@ -270,11 +272,28 @@ export default function StaffCbt() {
     try {
       await api.delete(endpoints.staff.cbtResult(result.id));
       setResults(prev => prev.filter(r => r.id !== result.id));
+      setSelectedResultIds(prev => { const n = new Set(prev); n.delete(result.id); return n; });
       toast.success('Result deleted');
     } catch {
       toast.error('Failed to delete result');
     }
   }, [toast]);
+
+  const handleBulkDeleteResults = useCallback(async () => {
+    if (selectedResultIds.size === 0) return;
+    if (!window.confirm(`Delete ${selectedResultIds.size} selected result(s)? This cannot be undone.`)) return;
+    setBulkDeletingResults(true);
+    try {
+      await Promise.all([...selectedResultIds].map(id => api.delete(endpoints.staff.cbtResult(id))));
+      setResults(prev => prev.filter(r => !selectedResultIds.has(r.id)));
+      setSelectedResultIds(new Set());
+      toast.success(`Deleted ${selectedResultIds.size} result(s)`);
+    } catch {
+      toast.error('Failed to delete some results');
+    } finally {
+      setBulkDeletingResults(false);
+    }
+  }, [selectedResultIds, toast]);
 
   const loadTests = useCallback(() => {
     setLoading(true);
@@ -2340,9 +2359,38 @@ export default function StaffCbt() {
               <EmptyState icon={BarChart2} message={`No results match "${resultsFilter.student}".`} card={false} />
             ) : (
               <div className="overflow-x-auto" id="cbt-results-print-area">
+                {/* Bulk action toolbar */}
+                <div className="no-print flex items-center gap-3 mb-3">
+                  <button
+                    onClick={() => setSelectedResultIds(
+                      selectedResultIds.size === filteredResults.length
+                        ? new Set()
+                        : new Set(filteredResults.map(r => r.id))
+                    )}
+                    className="flex items-center gap-1.5 text-xs text-gray-600 hover:text-gray-900 font-medium"
+                  >
+                    {selectedResultIds.size === filteredResults.length && filteredResults.length > 0
+                      ? <CheckSquare size={15} className="text-red-500" />
+                      : <Square size={15} />}
+                    {selectedResultIds.size === filteredResults.length && filteredResults.length > 0
+                      ? 'Deselect All'
+                      : `Select All (${filteredResults.length})`}
+                  </button>
+                  {selectedResultIds.size > 0 && (
+                    <button
+                      onClick={handleBulkDeleteResults}
+                      disabled={bulkDeletingResults}
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white rounded-lg text-xs font-medium disabled:opacity-50 transition-colors"
+                    >
+                      <Trash2 size={13} />
+                      {bulkDeletingResults ? 'Deleting…' : `Delete Selected (${selectedResultIds.size})`}
+                    </button>
+                  )}
+                </div>
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-left text-gray-500 border-b">
+                      <th className="pb-3 font-medium no-print w-8"></th>
                       <th className="pb-3 font-medium">#</th>
                       <th className="pb-3 font-medium">Student</th>
                       <th className="pb-3 font-medium">Student ID</th>
@@ -2358,7 +2406,21 @@ export default function StaffCbt() {
                   </thead>
                   <tbody className="divide-y divide-gray-50">
                     {filteredResults.map((r, i) => (
-                      <tr key={r.id} className="hover:bg-gray-50">
+                      <tr key={r.id} className={`hover:bg-gray-50 ${selectedResultIds.has(r.id) ? 'bg-red-50/40' : ''}`}>
+                        <td className="py-3 no-print">
+                          <button
+                            onClick={() => setSelectedResultIds(prev => {
+                              const n = new Set(prev);
+                              n.has(r.id) ? n.delete(r.id) : n.add(r.id);
+                              return n;
+                            })}
+                            className="text-gray-400 hover:text-red-500"
+                          >
+                            {selectedResultIds.has(r.id)
+                              ? <CheckSquare size={15} className="text-red-500" />
+                              : <Square size={15} />}
+                          </button>
+                        </td>
                         <td className="py-3 text-gray-400 text-xs">{i + 1}</td>
                         <td className="py-3 font-medium text-gray-800">{r.firstname} {r.lastname}</td>
                         <td className="py-3 text-gray-500 font-mono text-xs">{r.student?.user?.uniqueId ?? '—'}</td>
