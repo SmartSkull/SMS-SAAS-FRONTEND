@@ -2077,6 +2077,7 @@ function StepBuildSchedule({
   setExpandedId: (id: string | null) => void;
 }) {
   const toast = useToast();
+  const [generating, setGenerating] = useState(false);
 
   // Keep a ref to allClasses so handleGenerate can access it without stale closure
   const allClassesRef = { current: allClasses };
@@ -2160,7 +2161,25 @@ function StepBuildSchedule({
   const removeSubjectInstance = (instanceId: string) =>
     setSubjects(s => s.filter(x => x.instanceId !== instanceId));
 
-  const handleGenerate = () => {
+  /**
+   * Built-in rules scheduler. Only used when the AI request fails, so a
+   * rate-limited key never leaves the teacher without a timetable at all.
+   */
+  const generateWithRules = (
+    plans: { classId: string; applicable: any[] }[],
+    baseRows: PeriodRow[],
+  ) => {
+    const byClass: Record<string, string> = {};
+    const teacherBusy = new Set<string>();
+    plans.forEach((plan, idx) => {
+      const seed = idx * 31 + plan.classId.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+      const grid = autoFill(plan.applicable as any, periodCountByDay, seed, teacherBusy);
+      byClass[plan.classId] = serialize(baseRows, grid, rowsForDays);
+    });
+    return byClass;
+  };
+
+  const handleGenerate = async () => {
     const configured = subjects.filter(s => s.windows.length > 0);
     if (configured.length === 0) return toast.error('Set availability for at least one subject');
 
@@ -2176,40 +2195,64 @@ function StepBuildSchedule({
       periodsCount: Math.max(1, Math.round(s.minutesPerWeek / standardLength)),
     }));
 
-    // For each class, generate with a unique seed so layouts differ.
-    // A shared teacherBusy set prevents the same subject being placed at the
-    // same (day, period) across different classes — one teacher can't be in
-    // two rooms at once.
-    const byClass: Record<string, string> = {};
-    const teacherBusy = new Set<string>();
+    // One entry per class — or a single "exam" entry for an exam timetable.
+    const plans = setup.type === 'exam'
+      ? [{ classId: 'exam', className: setup.level || 'Exam', applicable: withSlots as any[] }]
+      : setup.classRoomIds.map((classId) => {
+          const cls = allClassesRef.current.find(c => c.id === classId);
+          const group = cls ? classifyClass(cls.name) : 'all';
+          const dept  = cls ? classifyDept(cls.name) : null;
+          const applicable = withSlots.filter(s => {
+            if (s.classGroup !== 'all' && s.classGroup !== group) return false;
+            if (group === 'senior' && s.classGroup === 'senior') {
+              if (s.departments.length === 0) return true;
+              if (dept === null) return true;
+              return s.departments.includes(dept);
+            }
+            return true;
+          });
+          return { classId, className: cls?.name ?? classId, applicable: applicable as any[] };
+        });
 
-    setup.classRoomIds.forEach((classId, idx) => {
-      const cls = allClassesRef.current.find(c => c.id === classId);
-      const group = cls ? classifyClass(cls.name) : 'all';
-      const dept  = cls ? classifyDept(cls.name) : null;
-
-      const applicable = withSlots.filter(s => {
-        if (s.classGroup !== 'all' && s.classGroup !== group) return false;
-        if (group === 'senior' && s.classGroup === 'senior') {
-          if (s.departments.length === 0) return true;
-          if (dept === null) return true;
-          return s.departments.includes(dept);
-        }
-        return true;
+    setGenerating(true);
+    try {
+      // The AI decides which subject goes in which slot. The server holds the
+      // key (AI_API_KEY / AI_BASE_URL); this only sends the constraints.
+      const res = await api.post<{
+        success: boolean;
+        data?: { byClass: Record<string, Record<string, string[]>> };
+      }>(endpoints.staff.timetableGenerate, {
+        days: [...DAYS],
+        periodCountByDay,
+        classes: plans.map((plan) => ({
+          classId: plan.classId,
+          className: plan.className,
+          subjects: plan.applicable.map((s: any) => ({
+            instanceId: s.instanceId,
+            subjectName: s.subjectName,
+            periodsCount: s.periodsCount,
+            availableSlots: s.availableSlots,
+          })),
+        })),
       });
 
-      const seed = idx * 31 + classId.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-      const grid = autoFill(applicable, periodCountByDay, seed, teacherBusy);
-      byClass[classId] = serialize(baseRows, grid, rowsForDays);
-    });
-
-    // For exam type there's only one entry
-    if (setup.type === 'exam') {
-      const grid = autoFill(withSlots, periodCountByDay, 42);
-      byClass['exam'] = serialize(baseRows, grid, rowsForDays);
+      const aiByClass = res?.data?.byClass ?? {};
+      const byClass: Record<string, string> = {};
+      for (const plan of plans) {
+        const grid = aiByClass[plan.classId];
+        if (grid) byClass[plan.classId] = serialize(baseRows, grid, rowsForDays);
+      }
+      if (!plans.every((plan) => byClass[plan.classId])) {
+        throw new Error('The AI did not return a timetable for every class');
+      }
+      onGenerate({ rows: baseRows, byClass });
+    } catch (e: unknown) {
+      const message = (e as { message?: string })?.message ?? 'AI generation failed';
+      toast.error(`${message} — used the built-in scheduler instead`);
+      onGenerate({ rows: baseRows, byClass: generateWithRules(plans, baseRows) });
+    } finally {
+      setGenerating(false);
     }
-
-    onGenerate({ rows: baseRows, byClass });
   };
 
   /* ── Phase A: structure ── */
@@ -2420,9 +2463,11 @@ function StepBuildSchedule({
           className="flex items-center gap-2 rounded-xl border border-gray-200 px-5 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">
           <ArrowLeft size={15} /> Back
         </button>
-        <button onClick={handleGenerate}
-          className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-700 transition-colors">
-          <Sparkles size={15} /> Generate Timetable{setup.classRoomIds.length > 1 ? `s (${setup.classRoomIds.length})` : ''}
+        <button onClick={handleGenerate} disabled={generating}
+          className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
+          <Sparkles size={15} /> {generating
+            ? 'Generating with AI…'
+            : `Generate Timetable${setup.classRoomIds.length > 1 ? `s (${setup.classRoomIds.length})` : ''}`}
         </button>
       </div>
     </div>

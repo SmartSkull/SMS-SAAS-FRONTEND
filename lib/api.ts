@@ -247,6 +247,7 @@ export const endpoints = {
     classTimetable: '/staff/timetable/class',
     examTimetable: '/staff/timetable/exam',
     timetableSchedulerConfig: '/staff/timetable/scheduler-config',
+    timetableGenerate: '/staff/timetable/generate',
     curriculumTopics: '/staff/curriculum/topics',
     curriculumLessonPlans: '/staff/curriculum/lesson-plans',
     curriculumWeeklySchemes: '/staff/curriculum/weekly-schemes',
