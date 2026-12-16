@@ -19,6 +19,20 @@ export function proxy(request: NextRequest) {
   const token = request.cookies.get('gka_token')?.value;
   const role = request.cookies.get('gka_role')?.value;
 
+  // ── Superadmin routes ────────────────────────────────────────────────────
+  if (pathname.startsWith('/superadmin')) {
+    const saToken = request.cookies.get('sa_token')?.value;
+    // Login page — allow always
+    if (pathname === '/superadmin/login') {
+      // Redirect to dashboard if already logged in
+      if (saToken) return NextResponse.redirect(new URL('/superadmin/dashboard', request.url));
+      return NextResponse.next();
+    }
+    // All other superadmin pages require the sa_token cookie
+    if (!saToken) return NextResponse.redirect(new URL('/superadmin/login', request.url));
+    return NextResponse.next();
+  }
+
   // Catch malformed /null/* paths (e.g. /null/dashboard from missing school slug)
   if (pathname.startsWith('/null/') || pathname === '/null') {
     const res = NextResponse.redirect(new URL('/login', request.url));
