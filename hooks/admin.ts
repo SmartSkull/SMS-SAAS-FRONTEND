@@ -446,10 +446,10 @@ export interface StaffOption {
 
 export interface CbtSetup {
   enabled: boolean;
-  /** Max marks for the CBT portion of the 40-mark test. */
+  /** Max marks for the CBT portion of the 60-mark exam. */
   cbtMax: number;
-  /** Max marks for the other test. cbtMax + testMax must equal 40. */
-  testMax: number;
+  /** Max marks for the other exam. cbtMax + examMax must equal 60. */
+  examMax: number;
 }
 
 export interface SettingsConfig {

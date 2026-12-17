@@ -42,8 +42,8 @@ function loadResultsDraft(): ResultsDraft | null {
   } catch { return null; }
 }
 
-function downloadResultsTemplate(students: any[], className: string, subject: string, session: string, term: string) {
-  const header = ['student_id', 'firstname', 'lastname', 'class', 'test_score (max 40)', 'exam_score (max 60)'];
+function downloadResultsTemplate(students: any[], className: string, subject: string, session: string, term: string, examMax = 60) {
+  const header = ['student_id', 'firstname', 'lastname', 'class', 'test_score (max 40)', `exam_score (max ${examMax})`];
   const rows = students.map(s => [
     `\t${s.student_id}`, s.firstname, s.lastname, className, '', '',
   ]);
@@ -298,9 +298,9 @@ export default function StaffResults() {
   const [uploadStudents, setUploadStudents] = useState<any[]>([]);
   const [loadingUploadStudents, setLoadingUploadStudents] = useState(false);
   const [rows, setRows] = useState<Record<string, { test_score: string; exam_score: string }>>({});
-  // CBT setup for this school. When enabled, the 40-mark test is the CBT score
-  // (from CbtResult) plus the "other test" the teacher types.
-  const [cbtSetup, setCbtSetup] = useState<{ enabled: boolean; cbtMax: number; testMax: number } | null>(null);
+  // CBT setup for this school. When enabled, the 60-mark exam is the CBT score
+  // (from CbtResult) plus the "other exam" the teacher types.
+  const [cbtSetup, setCbtSetup] = useState<{ enabled: boolean; cbtMax: number; examMax: number } | null>(null);
   const [cbtScores, setCbtScores] = useState<Record<string, number>>({});
   const [uploadSession, setUploadSession] = useState('');
   const [uploadTerm, setUploadTerm]       = useState('');
@@ -437,8 +437,8 @@ export default function StaffResults() {
         const students = studentsRes.data ?? [];
         setUploadStudents(students);
 
-        // Is this school using the CBT + other-test split?
-        let setup: { enabled: boolean; cbtMax: number; testMax: number } = { enabled: false, cbtMax: 20, testMax: 20 };
+        // Is this school using the CBT + other-exam split?
+        let setup: { enabled: boolean; cbtMax: number; examMax: number } = { enabled: false, cbtMax: 30, examMax: 30 };
         let scores: Record<string, number> = {};
         if (uploadCourse && uploadSession && uploadTerm) {
           try {
@@ -451,8 +451,8 @@ export default function StaffResults() {
             const d = cbtRes.data ?? cbtRes;
             setup = {
               enabled: Boolean(d?.enabled),
-              cbtMax: Number(d?.cbtMax ?? 20),
-              testMax: Number(d?.testMax ?? 20),
+              cbtMax: Number(d?.cbtMax ?? 30),
+              examMax: Number(d?.examMax ?? 30),
             };
             scores = d?.scores ?? {};
           } catch { /* treat as off */ }
@@ -482,13 +482,13 @@ export default function StaffResults() {
             const existing: any[] = resultsRes.data ?? [];
             existing.forEach((r: any) => {
               if (initial[r.student_id]) {
-                const storedTest = Number(r.test_score ?? r.testScore ?? 0) || 0;
-                // Stored test_score is the combined CA, so show only the part the
-                // teacher typed (CA minus the CBT portion) when CBT is on.
-                const otherTest = setup.enabled ? Math.max(0, storedTest - cbtPortionOf(r.student_id)) : storedTest;
+                // test_score is the 40-mark test entered as-is. The stored exam is
+                // CBT + other exam, so subtract the CBT portion when CBT is on.
+                const storedExam = Number(r.exam_score ?? r.examScore ?? 0) || 0;
+                const otherExam = setup.enabled ? Math.max(0, storedExam - cbtPortionOf(r.student_id)) : storedExam;
                 initial[r.student_id] = {
-                  test_score: String(otherTest),
-                  exam_score: String(r.exam_score ?? r.examScore ?? ''),
+                  test_score: String(r.test_score ?? r.testScore ?? ''),
+                  exam_score: String(otherExam),
                 };
               }
             });
@@ -1070,7 +1070,7 @@ export default function StaffResults() {
                     <div className="flex gap-2 shrink-0">
                       <button
                         type="button"
-                        onClick={() => downloadResultsTemplate(uploadStudents, uploadClass, uploadCourse, uploadSession, uploadTerm)}
+                        onClick={() => downloadResultsTemplate(uploadStudents, uploadClass, uploadCourse, uploadSession, uploadTerm, cbtSetup?.enabled ? cbtSetup.examMax : 60)}
                         disabled={!uploadCourse || loadingUploadStudents}
                         className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-50"
                         title={!uploadCourse ? 'Select a subject first' : loadingUploadStudents ? 'Loading students…' : 'Download CSV template'}
@@ -1105,9 +1105,11 @@ export default function StaffResults() {
                           </th>
                         )}
                         <th className="p-3 text-center text-xs font-semibold text-gray-500 uppercase">
-                          {cbtSetup?.enabled ? `Test (${cbtSetup.testMax})` : 'CA (40)'}
+                          Test (40)
                         </th>
-                        <th className="p-3 text-center text-xs font-semibold text-gray-500 uppercase">Exam (60)</th>
+                        <th className="p-3 text-center text-xs font-semibold text-gray-500 uppercase">
+                          Exam ({cbtSetup?.enabled ? cbtSetup.examMax : 60})
+                        </th>
                         <th className="p-3 text-center text-xs font-semibold text-gray-500 uppercase">Total</th>
                       </tr>
                     </thead>
@@ -1139,12 +1141,12 @@ export default function StaffResults() {
                               </td>
                             )}
                             <td className="p-2">
-                              <input type="number" min={0} max={cbtEnabled ? cbtSetup?.testMax : 40} value={r.test_score}
+                              <input type="number" min={0} max={40} value={r.test_score}
                                 onChange={e => setRows(prev => ({ ...prev, [s.student_id]: { ...prev[s.student_id], test_score: e.target.value } }))}
                                 className="w-20 px-2 py-1.5 border border-gray-200 rounded-lg text-sm text-center focus:outline-none focus:border-blue-500" />
                             </td>
                             <td className="p-2">
-                              <input type="number" min={0} max={60} value={r.exam_score}
+                              <input type="number" min={0} max={cbtEnabled ? cbtSetup?.examMax : 60} value={r.exam_score}
                                 onChange={e => setRows(prev => ({ ...prev, [s.student_id]: { ...prev[s.student_id], exam_score: e.target.value } }))}
                                 className="w-20 px-2 py-1.5 border border-gray-200 rounded-lg text-sm text-center focus:outline-none focus:border-blue-500" />
                             </td>

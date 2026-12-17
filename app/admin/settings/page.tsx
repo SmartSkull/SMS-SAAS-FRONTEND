@@ -16,10 +16,10 @@ export default function SettingsPage() {
   // Principal state
   const [principal, setPrincipal] = useState('');
 
-  // CBT setup: when enabled, the 40-mark test is CBT + another test
+  // CBT setup: when enabled, the 60-mark exam is CBT + another exam
   const [cbtEnabled, setCbtEnabled] = useState(false);
-  const [cbtMax, setCbtMax] = useState('20');
-  const [testMax, setTestMax] = useState('20');
+  const [cbtMax, setCbtMax] = useState('30');
+  const [examMax, setExamMax] = useState('30');
 
   // Class-teacher assignments (keyed by classId)
   const [classTeachers, setClassTeachers] = useState<Record<string, string | null>>({});
@@ -37,16 +37,16 @@ export default function SettingsPage() {
     config.classes.forEach((c) => { map[c.id] = c.teacherUniqueId; });
     setClassTeachers(map);
     setCbtEnabled(Boolean(config.cbtSetup?.enabled));
-    setCbtMax(String(config.cbtSetup?.cbtMax ?? 20));
-    setTestMax(String(config.cbtSetup?.testMax ?? 20));
+    setCbtMax(String(config.cbtSetup?.cbtMax ?? 30));
+    setExamMax(String(config.cbtSetup?.examMax ?? 30));
   }, [config]);
 
   const cbtMaxNum = Number(cbtMax) || 0;
-  const testMaxNum = Number(testMax) || 0;
+  const examMaxNum = Number(examMax) || 0;
 
   const handleSaveCbtSetup = async () => {
-    if (cbtEnabled && cbtMaxNum + testMaxNum !== 40) return;
-    await saveConfig({ cbtSetup: { enabled: cbtEnabled, cbtMax: cbtMaxNum, testMax: testMaxNum } });
+    if (cbtEnabled && cbtMaxNum + examMaxNum !== 60) return;
+    await saveConfig({ cbtSetup: { enabled: cbtEnabled, cbtMax: cbtMaxNum, examMax: examMaxNum } });
   };
 
   const handleSigFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -156,9 +156,9 @@ export default function SettingsPage() {
           <h2 className="font-semibold text-gray-900">CBT Setup</h2>
         </div>
         <p className="text-sm text-gray-500">
-          Turn this on if this school uses CBT scores. When teachers upload results, the 40-mark
-          test becomes the student&rsquo;s CBT score (taken automatically from the CBT results) plus
-          another test score they enter.
+          Turn this on if this school uses CBT scores. When teachers upload results, the 60-mark
+          exam becomes the student&rsquo;s CBT score (taken automatically from the CBT results) plus
+          another exam score they enter. The 40-mark test stays a single field.
         </p>
 
         {configLoading ? (
@@ -174,7 +174,7 @@ export default function SettingsPage() {
                 style={{ accentColor: '#4f46e5' }}
               />
               <span className="text-sm font-medium text-gray-800">
-                Combine the CBT score with another test to make up the 40-mark test
+                Combine the CBT score with another exam to make up the 60-mark exam
               </span>
             </label>
 
@@ -183,28 +183,28 @@ export default function SettingsPage() {
                 <div>
                   <label className="block text-xs font-medium text-gray-600 mb-1">CBT max marks</label>
                   <input
-                    type="number" min={0} max={40} value={cbtMax}
+                    type="number" min={0} max={60} value={cbtMax}
                     onChange={(e) => setCbtMax(e.target.value)}
                     className="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">Other test max marks</label>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Exam max marks</label>
                   <input
-                    type="number" min={0} max={40} value={testMax}
-                    onChange={(e) => setTestMax(e.target.value)}
+                    type="number" min={0} max={60} value={examMax}
+                    onChange={(e) => setExamMax(e.target.value)}
                     className="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500"
                   />
                 </div>
-                <p className={`sm:col-span-2 text-xs ${cbtMaxNum + testMaxNum === 40 ? 'text-gray-400' : 'text-red-500 font-medium'}`}>
-                  CBT max + other test max must add up to 40 (currently {cbtMaxNum + testMaxNum}).
+                <p className={`sm:col-span-2 text-xs ${cbtMaxNum + examMaxNum === 60 ? 'text-gray-400' : 'text-red-500 font-medium'}`}>
+                  CBT max + exam max must add up to 60 (currently {cbtMaxNum + examMaxNum}).
                 </p>
               </div>
             )}
 
             <button
               onClick={handleSaveCbtSetup}
-              disabled={configSaving || (cbtEnabled && cbtMaxNum + testMaxNum !== 40)}
+              disabled={configSaving || (cbtEnabled && cbtMaxNum + examMaxNum !== 60)}
               className="flex items-center gap-2 bg-indigo-600 text-white px-5 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 disabled:opacity-60"
             >
               <Save size={16} /> {configSaving ? 'Saving…' : 'Save CBT Setup'}
