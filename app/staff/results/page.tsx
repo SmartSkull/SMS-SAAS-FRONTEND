@@ -111,8 +111,15 @@ async function printResultSheet(data: any, results: any[], session: string, term
   ]);
 
   const present = Number(data.attendance?.present || 0);
-  const absent  = Number(data.attendance?.absent  || 0);
-  const totalDays = present + absent;
+  const reportedAbsent = Number(data.attendance?.absent || 0);
+  // The admin sets the real number of school days per session/term in Settings.
+  // When that is known, days absent is whatever is left of it after present, so
+  // changing the total is reflected here instead of a figure frozen at roll-call.
+  const configuredTotal = Number(data.totalDays ?? 0);
+  const totalDays = configuredTotal > 0 && data.attendance ? configuredTotal : present + reportedAbsent;
+  const absent = configuredTotal > 0 && data.attendance
+    ? Math.max(0, configuredTotal - present)
+    : reportedAbsent;
   const attendanceRate = totalDays > 0 ? ((present / totalDays) * 100).toFixed(1) : '0';
 
   const win = window.open('', '_blank');

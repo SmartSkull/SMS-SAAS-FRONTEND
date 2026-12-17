@@ -67,8 +67,15 @@ async function printResultSheet(data: any, results: any[], session: string, term
   ]);
 
   const present = Number(data.attendance?.present || 0);
-  const absent  = Number(data.attendance?.absent  || 0);
-  const totalDays = present + absent;
+  const reportedAbsent = Number(data.attendance?.absent || 0);
+  // The admin sets the real number of school days per session/term in Settings.
+  // When that is known, days absent is whatever is left of it after present, so
+  // changing the total is reflected here instead of a figure frozen at roll-call.
+  const configuredTotal = Number(data.totalDays ?? 0);
+  const totalDays = configuredTotal > 0 && data.attendance ? configuredTotal : present + reportedAbsent;
+  const absent = configuredTotal > 0 && data.attendance
+    ? Math.max(0, configuredTotal - present)
+    : reportedAbsent;
   const attendanceRate = totalDays > 0 ? ((present / totalDays) * 100).toFixed(1) : '0';
 
   const win = window.open('', '_blank');
@@ -733,15 +740,22 @@ function StudentResultModal({ studentId, session, term, onClose }: { studentId: 
                 </div>
               )}
 
-              {data.attendance && (
+              {data.attendance && (() => {
+                const present = Number(data.attendance.present || 0);
+                const reportedAbsent = Number(data.attendance.absent || 0);
+                // The admin sets the real number of school days per session/term.
+                // When known, days absent is what is left of that after present.
+                const configuredTotal = Number(data.totalDays ?? 0);
+                const totalDays = configuredTotal > 0 ? configuredTotal : present + reportedAbsent;
+                const absent = configuredTotal > 0 ? Math.max(0, configuredTotal - present) : reportedAbsent;
+                const rate = totalDays > 0 ? `${((present / totalDays) * 100).toFixed(1)}%` : '0%';
+                return (
                 <div className="grid grid-cols-4 gap-3">
                   {[
-                    { label: 'Days Present', value: data.attendance.present ?? 0, color: 'text-green-700', bg: 'bg-green-50 border-green-200' },
-                    { label: 'Days Absent',  value: data.attendance.absent  ?? 0, color: 'text-red-700',   bg: 'bg-red-50 border-red-200' },
-                    { label: 'Total Days',   value: Number(data.attendance.present ?? 0) + Number(data.attendance.absent ?? 0), color: 'text-blue-700', bg: 'bg-blue-50 border-blue-200' },
-                    { label: 'Attendance %', value: (Number(data.attendance.present ?? 0) + Number(data.attendance.absent ?? 0)) > 0
-                        ? `${((Number(data.attendance.present ?? 0) / (Number(data.attendance.present ?? 0) + Number(data.attendance.absent ?? 0))) * 100).toFixed(1)}%`
-                        : '0%', color: 'text-purple-700', bg: 'bg-purple-50 border-purple-200' },
+                    { label: 'Days Present', value: present, color: 'text-green-700', bg: 'bg-green-50 border-green-200' },
+                    { label: 'Days Absent',  value: absent, color: 'text-red-700',   bg: 'bg-red-50 border-red-200' },
+                    { label: 'Total Days',   value: totalDays, color: 'text-blue-700', bg: 'bg-blue-50 border-blue-200' },
+                    { label: 'Attendance %', value: rate, color: 'text-purple-700', bg: 'bg-purple-50 border-purple-200' },
                   ].map(({ label, value, color, bg }) => (
                     <div key={label} className={`rounded-xl border p-3 text-center ${bg}`}>
                       <p className={`text-xl font-bold ${color}`}>{value}</p>
@@ -749,8 +763,9 @@ function StudentResultModal({ studentId, session, term, onClose }: { studentId: 
                     </div>
                   ))}
                 </div>
-              )}
-
+                );
+              })()}
+              
 
               <div className="overflow-x-auto rounded-xl border border-gray-100">
                 <table className="exam-results-table w-full min-w-[740px] text-sm">
