@@ -242,6 +242,7 @@ export const endpoints = {
     users: '/staff/users',
     posts: '/staff/posts',
     schoolDays: '/staff/school-days',
+    cbtSetup: '/staff/cbt-setup',
     notifications: '/staff/notifications',
     notificationsRead: '/staff/notifications/read',
     classTimetable: '/staff/timetable/class',

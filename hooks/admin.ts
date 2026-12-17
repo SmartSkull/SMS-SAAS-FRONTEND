@@ -444,9 +444,18 @@ export interface StaffOption {
   image: string | null;
 }
 
+export interface CbtSetup {
+  enabled: boolean;
+  /** Max marks for the CBT portion of the 40-mark test. */
+  cbtMax: number;
+  /** Max marks for the other test. cbtMax + testMax must equal 40. */
+  testMax: number;
+}
+
 export interface SettingsConfig {
   principal: string | null;
   signature: string | null;
+  cbtSetup?: CbtSetup;
   classes: ClassTeacherSetting[];
   staff: StaffOption[];
 }
@@ -470,6 +479,7 @@ export function useAdminSettingsConfig() {
 
   const save = async (data: {
     principal?: string;
+    cbtSetup?: CbtSetup;
     classTeachers?: { classId: string; teacherUniqueId: string | null }[];
   }) => {
     setSaving(true);
@@ -477,8 +487,8 @@ export function useAdminSettingsConfig() {
       await api.put(endpoints.admin.settings, data);
       toast.success('Settings saved');
       load();
-    } catch {
-      toast.error('Failed to save settings');
+    } catch (e: any) {
+      toast.error(e?.message ?? 'Failed to save settings');
     } finally {
       setSaving(false);
     }

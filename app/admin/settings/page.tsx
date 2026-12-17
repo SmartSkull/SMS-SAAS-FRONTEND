@@ -1,5 +1,5 @@
 'use client';
-import { Save, Calendar, Trash2, Upload, X, UserCheck, PenLine, Users } from 'lucide-react';
+import { Save, Calendar, Trash2, Upload, X, UserCheck, PenLine, Users, BookOpen } from 'lucide-react';
 import { useAdminSettings, useAdminSettingsConfig, type ClassTeacherSetting } from '@/hooks/admin';
 import { useSchoolData } from '@/hooks/useSchoolData';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
@@ -16,6 +16,11 @@ export default function SettingsPage() {
   // Principal state
   const [principal, setPrincipal] = useState('');
 
+  // CBT setup: when enabled, the 40-mark test is CBT + another test
+  const [cbtEnabled, setCbtEnabled] = useState(false);
+  const [cbtMax, setCbtMax] = useState('20');
+  const [testMax, setTestMax] = useState('20');
+
   // Class-teacher assignments (keyed by classId)
   const [classTeachers, setClassTeachers] = useState<Record<string, string | null>>({});
 
@@ -31,7 +36,18 @@ export default function SettingsPage() {
     const map: Record<string, string | null> = {};
     config.classes.forEach((c) => { map[c.id] = c.teacherUniqueId; });
     setClassTeachers(map);
+    setCbtEnabled(Boolean(config.cbtSetup?.enabled));
+    setCbtMax(String(config.cbtSetup?.cbtMax ?? 20));
+    setTestMax(String(config.cbtSetup?.testMax ?? 20));
   }, [config]);
+
+  const cbtMaxNum = Number(cbtMax) || 0;
+  const testMaxNum = Number(testMax) || 0;
+
+  const handleSaveCbtSetup = async () => {
+    if (cbtEnabled && cbtMaxNum + testMaxNum !== 40) return;
+    await saveConfig({ cbtSetup: { enabled: cbtEnabled, cbtMax: cbtMaxNum, testMax: testMaxNum } });
+  };
 
   const handleSigFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null;
@@ -130,6 +146,70 @@ export default function SettingsPage() {
               ))}
             </tbody>
           </table>
+        )}
+      </div>
+
+      {/* ── CBT Setup ──────────────────────────────────────────────── */}
+      <div className="bg-white rounded-2xl card shadow-sm p-6 space-y-5">
+        <div className="flex items-center gap-3">
+          <BookOpen size={20} className="text-indigo-600" />
+          <h2 className="font-semibold text-gray-900">CBT Setup</h2>
+        </div>
+        <p className="text-sm text-gray-500">
+          Turn this on if this school uses CBT scores. When teachers upload results, the 40-mark
+          test becomes the student&rsquo;s CBT score (taken automatically from the CBT results) plus
+          another test score they enter.
+        </p>
+
+        {configLoading ? (
+          <div className="h-24 bg-gray-100 rounded-xl animate-pulse" />
+        ) : (
+          <div className="space-y-4">
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={cbtEnabled}
+                onChange={(e) => setCbtEnabled(e.target.checked)}
+                className="mt-0.5 w-4 h-4 cursor-pointer"
+                style={{ accentColor: '#4f46e5' }}
+              />
+              <span className="text-sm font-medium text-gray-800">
+                Combine the CBT score with another test to make up the 40-mark test
+              </span>
+            </label>
+
+            {cbtEnabled && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md">
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">CBT max marks</label>
+                  <input
+                    type="number" min={0} max={40} value={cbtMax}
+                    onChange={(e) => setCbtMax(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Other test max marks</label>
+                  <input
+                    type="number" min={0} max={40} value={testMax}
+                    onChange={(e) => setTestMax(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+                <p className={`sm:col-span-2 text-xs ${cbtMaxNum + testMaxNum === 40 ? 'text-gray-400' : 'text-red-500 font-medium'}`}>
+                  CBT max + other test max must add up to 40 (currently {cbtMaxNum + testMaxNum}).
+                </p>
+              </div>
+            )}
+
+            <button
+              onClick={handleSaveCbtSetup}
+              disabled={configSaving || (cbtEnabled && cbtMaxNum + testMaxNum !== 40)}
+              className="flex items-center gap-2 bg-indigo-600 text-white px-5 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 disabled:opacity-60"
+            >
+              <Save size={16} /> {configSaving ? 'Saving…' : 'Save CBT Setup'}
+            </button>
+          </div>
         )}
       </div>
 
