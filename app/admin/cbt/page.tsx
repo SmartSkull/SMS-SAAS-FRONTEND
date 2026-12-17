@@ -107,7 +107,11 @@ function ImportResultsButton({ onImported }: { onImported?: () => void }) {
 
       const inserted = res?.data?.resultsInserted ?? res?.resultsInserted ?? '?';
       const answers  = res?.data?.answersInserted ?? res?.answersInserted ?? '?';
+      const skipped: string[] = res?.data?.errors ?? res?.errors ?? [];
       toast.success(`Imported ${inserted} result${inserted !== 1 ? 's' : ''} and ${answers} answer${answers !== 1 ? 's' : ''}`);
+      if (skipped.length) {
+        toast.error(`${skipped.length} row${skipped.length !== 1 ? 's' : ''} skipped — ${skipped[0]}`);
+      }
       setStatus('done');
       onImported?.();
     } catch (err: any) {
