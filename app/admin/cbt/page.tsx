@@ -105,10 +105,16 @@ function ImportResultsButton({ onImported }: { onImported?: () => void }) {
         answers: Array.isArray(payload.answers) ? payload.answers : [],
       });
 
-      const inserted = res?.data?.resultsInserted ?? res?.resultsInserted ?? '?';
-      const answers  = res?.data?.answersInserted ?? res?.answersInserted ?? '?';
+      const inserted = Number(res?.data?.resultsInserted ?? res?.resultsInserted ?? 0);
+      const answers  = Number(res?.data?.answersInserted ?? res?.answersInserted ?? 0);
+      const resultsPresent = Number(res?.data?.resultsAlreadyPresent ?? 0);
+      const answersPresent = Number(res?.data?.answersAlreadyPresent ?? 0);
       const skipped: string[] = res?.data?.errors ?? res?.errors ?? [];
-      toast.success(`Imported ${inserted} result${inserted !== 1 ? 's' : ''} and ${answers} answer${answers !== 1 ? 's' : ''}`);
+      if (!inserted && !answers && (resultsPresent || answersPresent)) {
+        toast.success(`Nothing new to import — all ${resultsPresent} results and ${answersPresent} answers are already on the server`);
+      } else {
+        toast.success(`Imported ${inserted} result${inserted !== 1 ? 's' : ''} and ${answers} answer${answers !== 1 ? 's' : ''}`);
+      }
       if (skipped.length) {
         toast.error(`${skipped.length} row${skipped.length !== 1 ? 's' : ''} skipped — ${skipped[0]}`);
       }
