@@ -3,11 +3,17 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Cookies from 'js-cookie';
-import { BookOpen, Eye, EyeOff, MessageSquare, Shield, ShieldCheck } from 'lucide-react';
-import { BubbleField } from '@/components/ui/BubbleField';
-import { ChristmasDecor } from '@/components/ui/ChristmasDecor';
+import { Eye, EyeOff, Shield, ShieldCheck } from 'lucide-react';
+import { AuthIllustration } from '@/components/ui/AuthIllustration';
 
-const PRIMARY = '#7c3aed';
+const PRIMARY = '#4f46e5';
+const GRADIENT = 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)';
+const HERO_GRADIENT = 'linear-gradient(160deg, #4f46e5 0%, color-mix(in srgb, #4f46e5 62%, #000) 100%)';
+const GRADIENT_SHADOW = '0 4px 20px rgba(109,40,217,0.45)';
+const INPUT_STYLE: React.CSSProperties = {
+  background: 'rgba(249,250,251,0.8)',
+  border: '1px solid rgba(229,231,235,0.8)',
+};
 
 export default function SuperAdminLogin() {
   const router = useRouter();
@@ -43,37 +49,56 @@ export default function SuperAdminLogin() {
   };
 
   return (
-    <div className="portal-theme min-h-screen w-full flex">
-      <ChristmasDecor />
-
-      {/* Left side - Login form (50% width on desktop) */}
-      <div className="w-full lg:w-1/2 min-h-screen bg-white flex flex-col p-4 lg:p-8 lg:overflow-y-auto relative overflow-hidden">
-        <BubbleField variant="light" primaryColor={PRIMARY} />
-        <div className="w-full max-w-md mx-auto my-auto py-6 lg:py-10 relative z-10">
-          {/* Header */}
-          <div className="mb-8">
-            <div className="flex items-center gap-3 mb-4">
-              <img src="/images/logo.png" alt="Smart Campus logo" className="w-10 h-10 rounded-full object-cover" />
-              <div className="flex-1">
-                <p className="text-gray-900 font-bold text-sm">Smart Campus</p>
-                <p className="text-gray-600 text-xs">Super Admin — developer access</p>
-              </div>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl text-white" style={{ background: PRIMARY }}>
+    <div className="min-h-screen w-full flex bg-white">
+      {/* Left panel — login form */}
+      <div className="w-full lg:w-1/2 min-h-screen bg-white flex flex-col lg:p-8 lg:overflow-y-auto relative overflow-hidden">
+        {/* Mobile hero — dark brand background above the form */}
+        <div
+          className="lg:hidden relative px-5 pt-6 pb-8 overflow-hidden"
+          style={{ backgroundImage: HERO_GRADIENT }}
+        >
+          <div className="mb-5">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-white bg-white/15">
                 <ShieldCheck size={18} />
-              </span>
+              </div>
+              <div>
+                <p className="text-white font-bold text-sm">Smart Campus</p>
+                <p className="text-white/75 text-xs">Super Admin — developer access</p>
+              </div>
             </div>
           </div>
 
-          <h1 className="text-gray-900 text-3xl font-bold mb-2">
+          <h1 className="text-white text-3xl font-bold mb-2">
             Welcome back <span className="animate-wave">👋</span>
           </h1>
-          <p className="text-gray-600 text-sm mb-8">Enter your details to login</p>
+          <p className="text-white/75 text-sm">Enter your details to login</p>
+        </div>
+
+        <div className="w-full max-w-md mx-auto lg:my-auto px-5 pt-5 pb-8 lg:p-0 lg:py-10 relative z-10">
+          {/* Header (desktop) */}
+          <div className="hidden lg:block mb-8">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-white" style={{ background: GRADIENT }}>
+                <ShieldCheck size={18} />
+              </div>
+              <div>
+                <p className="text-gray-900 font-bold text-sm">Smart Campus</p>
+                <p className="text-gray-500 text-xs">Super Admin — developer access</p>
+              </div>
+            </div>
+          </div>
+
+          <h1 className="hidden lg:block text-gray-900 text-3xl font-bold mb-2">
+            Welcome back <span className="animate-wave">👋</span>
+          </h1>
+          <p className="hidden lg:block text-gray-500 text-sm mb-8">Enter your details to login</p>
 
           {/* Login Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email Input */}
             <div>
-              <label className="text-gray-600 text-xs font-semibold uppercase tracking-wider block mb-2">Email</label>
+              <label className="text-gray-500 text-xs font-semibold uppercase tracking-wider block mb-2">Email</label>
               <input
                 type="email"
                 placeholder="superadmin@example.com"
@@ -81,12 +106,8 @@ export default function SuperAdminLogin() {
                 onChange={(event) => setEmail(event.target.value)}
                 required
                 autoComplete="email"
-                className="w-full rounded-lg px-4 py-3.5 text-gray-900 text-sm placeholder-gray-400 focus:outline-none transition-all"
-                style={{
-                  background: 'rgba(249, 250, 251, 0.8)',
-                  border: '1px solid rgba(229, 231, 235, 0.8)',
-                  color: '#111827',
-                }}
+                className="w-full rounded-3xl px-4 py-3.5 text-gray-900 text-sm placeholder-gray-400 focus:outline-none transition-all"
+                style={INPUT_STYLE}
                 onFocus={(event) => {
                   event.currentTarget.style.borderColor = PRIMARY;
                   event.currentTarget.style.background = 'rgba(241, 245, 249, 0.8)';
@@ -100,7 +121,7 @@ export default function SuperAdminLogin() {
 
             {/* Password Input */}
             <div>
-              <label className="text-gray-600 text-xs font-semibold uppercase tracking-wider block mb-2">Password</label>
+              <label className="text-gray-500 text-xs font-semibold uppercase tracking-wider block mb-2">Password</label>
               <div className="relative">
                 <input
                   type={showPw ? 'text' : 'password'}
@@ -109,12 +130,8 @@ export default function SuperAdminLogin() {
                   onChange={(event) => setPassword(event.target.value)}
                   required
                   autoComplete="current-password"
-                  className="w-full rounded-lg px-4 py-3.5 text-gray-900 text-sm placeholder-gray-400 focus:outline-none transition-all"
-                  style={{
-                    background: 'rgba(249, 250, 251, 0.8)',
-                    border: '1px solid rgba(229, 231, 235, 0.8)',
-                    color: '#111827',
-                  }}
+                  className="w-full rounded-3xl px-4 py-3.5 text-gray-900 text-sm placeholder-gray-400 focus:outline-none transition-all"
+                  style={INPUT_STYLE}
                   onFocus={(event) => {
                     event.currentTarget.style.borderColor = PRIMARY;
                     event.currentTarget.style.background = 'rgba(241, 245, 249, 0.8)';
@@ -135,25 +152,22 @@ export default function SuperAdminLogin() {
             </div>
 
             {error && (
-              <div className="rounded-lg bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-3">
+              <p className="text-red-600 text-sm rounded-lg px-4 py-3" style={{ background: '#fef2f2', border: '1px solid #fecaca' }}>
                 {error}
-              </div>
+              </p>
             )}
 
             {/* Login Button */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 rounded-lg text-white font-bold text-sm transition-all disabled:opacity-50 mt-4"
-              style={{
-                background: PRIMARY,
-                boxShadow: loading ? 'none' : `0 4px 20px ${PRIMARY}66`,
-              }}
+              className="w-full py-3.5 rounded-3xl text-white font-bold text-sm transition-all disabled:opacity-50 mt-4"
+              style={{ background: GRADIENT, boxShadow: loading ? 'none' : GRADIENT_SHADOW }}
             >
               {loading
                 ? <span className="flex items-center justify-center gap-2">
                     <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Signing in...
+                    Verifying…
                   </span>
                 : 'Sign in as Super Admin'}
             </button>
@@ -161,11 +175,11 @@ export default function SuperAdminLogin() {
             {/* Back to the school portal login */}
             <Link
               href="/login"
-              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-lg font-bold text-sm transition-all border mt-2"
+              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-3xl font-bold text-sm transition-all border mt-2"
               style={{
-                borderColor: `${PRIMARY}33`,
+                borderColor: 'rgba(79,70,229,0.25)',
                 color: PRIMARY,
-                backgroundColor: `${PRIMARY}05`,
+                backgroundColor: 'rgba(79,70,229,0.04)',
               }}
             >
               <Shield size={16} />
@@ -175,48 +189,16 @@ export default function SuperAdminLogin() {
         </div>
       </div>
 
-      {/* Right side - Background image (50% width on desktop, hidden on mobile) */}
-      <div className="hidden lg:block lg:w-1/2 min-h-screen relative">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url('/images/studentgroup2.jpg')`,
-          }}
-        />
-        <div className="absolute inset-0 bg-black/80" />
+      {/* Right panel — gradient */}
+      <div
+        className="hidden lg:block lg:w-1/2 min-h-screen relative overflow-hidden rounded-l-[200px] border-y-[22px] border-transparent bg-clip-padding"
+        style={{ backgroundImage: GRADIENT }}
+      >
+        <AuthIllustration />
         <div className="absolute inset-0 flex items-center justify-center p-8">
-          <div className="text-white max-w-md">
-            <h2 className="text-3xl font-bold mb-4">Welcome to SmartCampus</h2>
-            <p className="text-lg mb-8 text-gray-100">Join thousands of schools using our platform to manage academics, finances, and student life efficiently.</p>
-            <div className="space-y-5">
-              <div className="flex items-start">
-                <div className="w-10 h-10 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center mr-4 flex-shrink-0">
-                  <BookOpen className="w-5 h-5 text-blue-300" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-lg mb-1 text-white">Comprehensive Academic Management</h3>
-                  <p className="text-gray-100 text-sm">Manage grades, attendance, timetables, and curriculum all in one place.</p>
-                </div>
-              </div>
-              <div className="flex items-start">
-                <div className="w-10 h-10 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center mr-4 flex-shrink-0">
-                  <Shield className="w-5 h-5 text-blue-300" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-lg mb-1 text-white">Secure Financial Transactions</h3>
-                  <p className="text-gray-100 text-sm">Process payments, track expenses, and manage school finances securely.</p>
-                </div>
-              </div>
-              <div className="flex items-start">
-                <div className="w-10 h-10 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center mr-4 flex-shrink-0">
-                  <MessageSquare className="w-5 h-5 text-blue-300" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-lg mb-1 text-white">Real-time Communication Tools</h3>
-                  <p className="text-gray-100 text-sm">Connect with parents, staff, and students through instant messaging and notifications.</p>
-                </div>
-              </div>
-            </div>
+          <div className="max-w-md text-center text-white">
+            <h2 className="text-4xl xl:text-5xl font-bold leading-tight">Super Admin Console</h2>
+            <p className="mt-4 text-lg xl:text-xl text-white/85">Manage every school on the platform from one place.</p>
           </div>
         </div>
       </div>

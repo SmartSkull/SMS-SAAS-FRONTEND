@@ -1,24 +1,41 @@
 'use client';
-import { useState, Suspense } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api, endpoints } from '@/lib/api';
-import Link from 'next/link';
-import { BookOpen, KeyRound, ArrowLeft, Eye, EyeOff, MessageSquare, Shield } from 'lucide-react';
-import studentBg from '@/public/student.png';
+import { usePWAInstall } from '@/hooks/usePWAInstall';
 import { useSelectedSchool } from '@/hooks/useSelectedSchool';
+import { AuthIllustration } from '@/components/ui/AuthIllustration';
+import Link from 'next/link';
+import { ArrowLeft, Download, Eye, EyeOff, KeyRound, X } from 'lucide-react';
+
+const INPUT_STYLE: React.CSSProperties = {
+  background: 'rgba(249,250,251,0.8)',
+  border: '1px solid rgba(229,231,235,0.8)',
+};
 
 function ResetPasswordForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const { school } = useSelectedSchool();
-  const primary = school?.primaryColor || '#1d4ed8';
-
   const [email, setEmail] = useState(params.get('email') ?? '');
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const { state: pwaState, install: pwaInstall } = usePWAInstall();
+  // Follow the school's selected brand colour (indigo fallback until a school is chosen).
+  const { school } = useSelectedSchool();
+  const primary = school?.primaryColor || '#4f46e5';
+  const gradient = `linear-gradient(135deg, ${primary} 0%, ${primary}b3 100%)`;
+  const heroGradient = `linear-gradient(160deg, ${primary} 0%, color-mix(in srgb, ${primary} 62%, #000) 100%)`;
+  const gradientShadow = `0 4px 20px ${primary}73`;
+  const [installModalOpen, setInstallModalOpen] = useState(false);
+
+  // Offer the install prompt as a modal as soon as the page loads and the
+  // browser has made it installable (or on iOS, where the steps are manual).
+  useEffect(() => {
+    setInstallModalOpen(pwaState === 'ready' || pwaState === 'ios');
+  }, [pwaState]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,23 +51,135 @@ function ResetPasswordForm() {
     }
   };
 
+  const focus = (event: React.FocusEvent<HTMLInputElement>) => {
+    event.currentTarget.style.borderColor = primary;
+    event.currentTarget.style.background = 'rgba(241, 245, 249, 0.8)';
+  };
+  const blur = (event: React.FocusEvent<HTMLInputElement>) => {
+    event.currentTarget.style.borderColor = 'rgba(229, 231, 235, 0.8)';
+    event.currentTarget.style.background = 'rgba(249, 250, 251, 0.8)';
+  };
+
+  const installModal = installModalOpen && (pwaState === 'ready' || pwaState === 'ios') ? (
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Install Smart Campus app"
+    >
+      <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl">
+        <div className="flex items-start gap-3">
+          <img
+            src="/images/logo2.png"
+            alt="Smart Campus icon"
+            className="w-12 h-12 rounded-xl object-cover border border-purple-100 flex-shrink-0"
+          />
+          <div className="flex-1 min-w-0">
+            <p className="text-gray-900 font-bold text-base">Install Smart Campus</p>
+            <p className="text-gray-500 text-sm mt-0.5">
+              {pwaState === 'ios'
+                ? 'Add it to your home screen for a faster, full-screen experience.'
+                : 'Install for quick access — works offline, no app store required.'}
+            </p>
+          </div>
+        </div>
+
+        {pwaState === 'ios' && (
+          <ol className="mt-4 space-y-1.5 text-sm text-gray-600">
+            <li>1. Tap the <strong>Share</strong> button (⎋) in Safari&apos;s toolbar.</li>
+            <li>2. Scroll down and tap <strong>&quot;Add to Home Screen&quot;</strong>.</li>
+            <li>3. Tap <strong>&quot;Add&quot;</strong> to confirm.</li>
+          </ol>
+        )}
+
+        <div className="mt-5 space-y-2">
+          {pwaState === 'ready' && (
+            <button
+              type="button"
+              onClick={() => { pwaInstall(); setInstallModalOpen(false); }}
+              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-3xl text-white font-bold text-sm transition-all"
+              style={{ background: gradient, boxShadow: gradientShadow }}
+            >
+              <Download size={16} />
+              Install App
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setInstallModalOpen(false)}
+            className="w-full flex items-center justify-center gap-2 py-3.5 rounded-3xl font-bold text-sm transition-all border border-gray-200 text-gray-600 hover:bg-gray-50"
+          >
+            <X size={16} />
+            Remove
+          </button>
+        </div>
+      </div>
+    </div>
+  ) : null;
+
   return (
-    <div className="min-h-screen w-full flex">
-      {/* Left side - Reset password form (50% width on desktop) */}
-      <div className="w-full lg:w-1/2 min-h-screen bg-white flex flex-col p-4 lg:p-8 lg:overflow-y-auto">
-        <div className="w-full max-w-md mx-auto my-auto py-6 lg:py-10">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-            <KeyRound size={24} />
+    <div className="min-h-screen w-full flex bg-white">
+      {/* Left panel — reset password form */}
+      <div className="w-full lg:w-1/2 min-h-screen bg-white flex flex-col lg:p-8 lg:overflow-y-auto relative overflow-hidden">
+        {/* Mobile hero — dark brand background above the form */}
+        <div
+          className="lg:hidden relative px-5 pt-6 pb-8 overflow-hidden"
+          style={{ backgroundImage: heroGradient }}
+        >
+          <Link
+            href="/forgot-password"
+            className="flex items-center gap-1.5 text-sm text-white/80 hover:text-white mb-6 transition-colors w-fit"
+          >
+            <ArrowLeft size={15} /> Resend code
+          </Link>
+
+          <div className="mb-5">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-white bg-white/15">
+                <KeyRound size={18} />
+              </div>
+              <div>
+                <p className="text-white font-bold text-sm">Smart Campus</p>
+                <p className="text-white/75 text-xs">Account recovery</p>
+              </div>
+            </div>
           </div>
 
-          <h1 className="text-2xl font-bold text-slate-900 text-center">Reset your password</h1>
-          <p className="mt-2 text-sm text-slate-600 text-center">
+          <h1 className="text-white text-3xl font-bold mb-2">Reset your password</h1>
+          <p className="text-white/75 text-sm">
+            Enter the 6-digit code sent to your email and choose a new password.
+          </p>
+        </div>
+
+        <div className="w-full max-w-md mx-auto lg:my-auto px-5 pt-5 pb-8 lg:p-0 lg:py-10 relative z-10">
+          <Link
+            href="/forgot-password"
+            className="hidden lg:flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 mb-6 transition-colors w-fit"
+          >
+            <ArrowLeft size={15} /> Resend code
+          </Link>
+
+          {/* Header (desktop) */}
+          <div className="hidden lg:block mb-8">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-white" style={{ background: gradient }}>
+                <KeyRound size={18} />
+              </div>
+              <div>
+                <p className="text-gray-900 font-bold text-sm">Smart Campus</p>
+                <p className="text-gray-500 text-xs">Account recovery</p>
+              </div>
+            </div>
+          </div>
+
+          <h1 className="hidden lg:block text-gray-900 text-3xl font-bold mb-2">Reset your password</h1>
+          <p className="hidden lg:block text-gray-500 text-sm mb-8">
             Enter the 6-digit code sent to your email and choose a new password.
           </p>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider block mb-1.5">
+              <label className="text-gray-500 text-xs font-semibold uppercase tracking-wider block mb-2">
                 Email address
               </label>
               <input
@@ -59,12 +188,15 @@ function ResetPasswordForm() {
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                className="w-full rounded-3xl px-4 py-3.5 text-gray-900 text-sm placeholder-gray-400 focus:outline-none transition-all"
+                style={INPUT_STYLE}
+                onFocus={focus}
+                onBlur={blur}
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider block mb-1.5">
+              <label className="text-gray-500 text-xs font-semibold uppercase tracking-wider block mb-2">
                 Reset code
               </label>
               <input
@@ -74,12 +206,15 @@ function ResetPasswordForm() {
                 value={code}
                 onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
                 placeholder="123456"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-300 tracking-widest text-center font-mono text-lg"
+                className="w-full rounded-3xl px-4 py-3.5 text-gray-900 placeholder-gray-400 focus:outline-none transition-all tracking-widest text-center font-mono text-lg"
+                style={INPUT_STYLE}
+                onFocus={focus}
+                onBlur={blur}
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider block mb-1.5">
+              <label className="text-gray-500 text-xs font-semibold uppercase tracking-wider block mb-2">
                 New password
               </label>
               <div className="relative">
@@ -90,85 +225,59 @@ function ResetPasswordForm() {
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   placeholder="Min. 6 characters"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pr-12 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                  className="w-full rounded-3xl px-4 py-3.5 pr-12 text-gray-900 text-sm placeholder-gray-400 focus:outline-none transition-all"
+                  style={INPUT_STYLE}
+                  onFocus={focus}
+                  onBlur={blur}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPw(v => !v)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 transition-colors"
                 >
                   {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
 
-            {error && <p className="text-sm text-red-600 font-medium">{error}</p>}
+            {error && (
+              <p className="text-red-600 text-sm rounded-lg px-4 py-3" style={{ background: '#fef2f2', border: '1px solid #fecaca' }}>
+                {error}
+              </p>
+            )}
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl py-3 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50 shadow-lg shadow-blue-100"
-              style={{ backgroundColor: primary }}
+              className="w-full py-3.5 rounded-3xl text-white font-bold text-sm transition-all disabled:opacity-50 mt-4"
+              style={{ background: gradient, boxShadow: loading ? 'none' : gradientShadow }}
             >
-              {loading ? 'Resetting…' : 'Reset password'}
+              {loading
+                ? <span className="flex items-center justify-center gap-2">
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Resetting…
+                  </span>
+                : 'Reset password'}
             </button>
           </form>
-
-          <Link 
-            href="/forgot-password" 
-            className="mt-6 flex items-center justify-center gap-2 text-sm font-bold hover:underline transition-all"
-            style={{ color: primary }}
-          >
-            <ArrowLeft size={16} /> Resend code
-          </Link>
         </div>
       </div>
 
-      {/* Right side - Background image (50% width on desktop, hidden on mobile) */}
-      <div className="hidden lg:block lg:w-1/2 min-h-screen relative">
-        <div 
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url('${studentBg.src}')`,
-          }}
-        />
-        <div className="absolute inset-0 bg-black/80" />
+      {/* Right panel — gradient */}
+      <div
+        className="hidden lg:block lg:w-1/2 min-h-screen relative overflow-hidden rounded-l-[200px] border-y-[22px] border-transparent bg-clip-padding"
+        style={{ backgroundImage: gradient }}
+      >
+        <AuthIllustration />
         <div className="absolute inset-0 flex items-center justify-center p-8">
-          <div className="text-white max-w-md">
-            <h2 className="text-3xl font-bold mb-4">Welcome to SmartCampus</h2>
-            <p className="text-lg mb-8 text-gray-100">Join thousands of schools using our platform to manage academics, finances, and student life efficiently.</p>
-            <div className="space-y-5">
-              <div className="flex items-start">
-                <div className="w-10 h-10 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center mr-4 flex-shrink-0">
-                  <BookOpen className="w-5 h-5 text-blue-300" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-lg mb-1 text-white">Comprehensive Academic Management</h3>
-                  <p className="text-gray-100 text-sm">Manage grades, attendance, timetables, and curriculum all in one place.</p>
-                </div>
-              </div>
-              <div className="flex items-start">
-                <div className="w-10 h-10 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center mr-4 flex-shrink-0">
-                  <Shield className="w-5 h-5 text-blue-300" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-lg mb-1 text-white">Secure Financial Transactions</h3>
-                  <p className="text-gray-100 text-sm">Process payments, track expenses, and manage school finances securely.</p>
-                </div>
-              </div>
-              <div className="flex items-start">
-                <div className="w-10 h-10 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center mr-4 flex-shrink-0">
-                  <MessageSquare className="w-5 h-5 text-blue-300" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-lg mb-1 text-white">Real-time Communication Tools</h3>
-                  <p className="text-gray-100 text-sm">Connect with parents, staff, and students through instant messaging and notifications.</p>
-                </div>
-              </div>
-            </div>
+          <div className="max-w-md text-center text-white">
+            <h2 className="text-4xl xl:text-5xl font-bold leading-tight">Choose a new password</h2>
+            <p className="mt-4 text-lg xl:text-xl text-white/85">Enter the code from your email and pick a new password.</p>
           </div>
         </div>
       </div>
+
+      {installModal}
     </div>
   );
 }

@@ -10,7 +10,7 @@ import { useRef, useState } from 'react';
 export function useLogin() {
   const router = useRouter();
   const toast  = useToast();
-  const [tab, setTab]         = useState<Role>('student');
+  const [tab, setTab]         = useState<Role | ''>('');
   const [loading, setLoading] = useState(false);
   const [form, setForm]       = useState({ id: '', password: '' });
   const [loginId, setLoginId] = useState<string | null>(null);
@@ -48,6 +48,10 @@ export function useLogin() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!tab) {
+      toast.error('Select a category to continue');
+      return;
+    }
     setLoading(true);
     try {
       const body = tab === 'student'

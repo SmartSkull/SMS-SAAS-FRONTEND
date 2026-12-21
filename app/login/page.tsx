@@ -3,27 +3,43 @@ import { useLogin } from '@/hooks/useLogin';
 import { normalizeSchoolLogo, useSelectedSchool } from '@/hooks/useSelectedSchool';
 import { getImageUrl } from '@/lib/api';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
-import { ChristmasDecor } from '@/components/ui/ChristmasDecor';
+import { AuthIllustration } from '@/components/ui/AuthIllustration';
 import type { Role } from '@/types';
-import clsx from 'clsx';
-import { BookOpen, Download, Eye, EyeOff, GraduationCap, MessageSquare, Search, Shield, ShieldCheck, Smartphone, Users } from 'lucide-react';
+import { ChevronDown, Download, Eye, EyeOff, GraduationCap, Info, Search, Users, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { BubbleField } from '@/components/ui/BubbleField';
 
-const TABS: { id: Role; label: string; icon: React.ComponentType<{ size?: number | string }> }[] = [
-  { id: 'student', label: 'Student', icon: GraduationCap },
-  { id: 'staff', label: 'Staff', icon: Users },
-  { id: 'admin', label: 'Admin', icon: ShieldCheck },
+const CATEGORIES: { id: Role; label: string }[] = [
+  { id: 'student', label: 'Student' },
+  { id: 'staff', label: 'Staff' },
+  { id: 'admin', label: 'Admin' },
 ];
+
+const INPUT_STYLE: React.CSSProperties = {
+  background: 'rgba(249,250,251,0.8)',
+  border: '1px solid rgba(229,231,235,0.8)',
+};
+
+const PANELS: Record<Role, { title: string; subtitle: string }> = {
+  student: { title: 'Student Portal', subtitle: 'Check your results, timetable, fees and attendance in one place.' },
+  staff: { title: 'Staff Portal', subtitle: 'Manage results, attendance, timetables and assignments in one place.' },
+  admin: { title: 'Admin Dashboard', subtitle: 'Manage your school from one place.' },
+};
+const DEFAULT_PANEL = { title: 'Welcome to Smart Campus', subtitle: 'Select your category and sign in to your portal.' };
 
 export default function LoginPage() {
   const { tab, switchTab, loading, form, setForm, loginId, setLoginId, suggestions, showSug, setShowSug, handleIdChange, handleSubmit } = useLogin();
   const { school } = useSelectedSchool();
-  const { state: pwaState, install: pwaInstall, showBanner: pwaShowBanner } = usePWAInstall();
+  const { state: pwaState, install: pwaInstall } = usePWAInstall();
+  // Follow the school's selected brand colour (indigo fallback until a school is chosen).
+  const primary = school?.primaryColor || '#4f46e5';
+  const gradient = `linear-gradient(135deg, ${primary} 0%, ${primary}b3 100%)`;
+  const heroGradient = `linear-gradient(160deg, ${primary} 0%, color-mix(in srgb, ${primary} 62%, #000) 100%)`;
+  const gradientShadow = `0 4px 20px ${primary}73`;
   const [showPw, setShowPw] = useState(false);
-  const [showIosHint, setShowIosHint] = useState(false);
+  const [installModalOpen, setInstallModalOpen] = useState(false);
+  const [idHintOpen, setIdHintOpen] = useState(false);
   const sugRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
@@ -45,171 +61,260 @@ export default function LoginPage() {
     return () => document.removeEventListener('mousedown', handler);
   }, [setShowSug]);
 
+  // Offer the install prompt as a modal as soon as the page loads and the
+  // browser has made it installable (or on iOS, where the steps are manual).
+  useEffect(() => {
+    setInstallModalOpen(pwaState === 'ready' || pwaState === 'ios');
+  }, [pwaState]);
+
+  const installModal = installModalOpen && (pwaState === 'ready' || pwaState === 'ios') ? (
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Install Smart Campus app"
+    >
+      <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl">
+        <div className="flex items-start gap-3">
+          <img
+            src="/images/logo2.png"
+            alt="Smart Campus icon"
+            className="w-12 h-12 rounded-xl object-cover border border-purple-100 flex-shrink-0"
+          />
+          <div className="flex-1 min-w-0">
+            <p className="text-gray-900 font-bold text-base">Install Smart Campus</p>
+            <p className="text-gray-500 text-sm mt-0.5">
+              {pwaState === 'ios'
+                ? 'Add it to your home screen for a faster, full-screen experience.'
+                : 'Install for quick access — works offline, no app store required.'}
+            </p>
+          </div>
+        </div>
+
+        {pwaState === 'ios' && (
+          <ol className="mt-4 space-y-1.5 text-sm text-gray-600">
+            <li>1. Tap the <strong>Share</strong> button (⎋) in Safari&apos;s toolbar.</li>
+            <li>2. Scroll down and tap <strong>&quot;Add to Home Screen&quot;</strong>.</li>
+            <li>3. Tap <strong>&quot;Add&quot;</strong> to confirm.</li>
+          </ol>
+        )}
+
+        <div className="mt-5 space-y-2">
+          {pwaState === 'ready' && (
+            <button
+              type="button"
+              onClick={() => { pwaInstall(); setInstallModalOpen(false); }}
+              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-3xl text-white font-bold text-sm transition-all"
+              style={{ background: gradient, boxShadow: gradientShadow }}
+            >
+              <Download size={16} />
+              Install App
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setInstallModalOpen(false)}
+            className="w-full flex items-center justify-center gap-2 py-3.5 rounded-3xl font-bold text-sm transition-all border border-gray-200 text-gray-600 hover:bg-gray-50"
+          >
+            <X size={16} />
+            Remove
+          </button>
+        </div>
+      </div>
+    </div>
+  ) : null;
+
   if (!school) {
     return (
-      <div className="portal-theme min-h-screen w-full flex">
-        <ChristmasDecor />
-        {/* Left side - School selection message (50% width on desktop) */}
-        <div className="w-full lg:w-1/2 min-h-screen bg-white flex flex-col p-4 lg:p-8 lg:overflow-y-auto relative overflow-hidden">
-          <BubbleField variant="light" primaryColor="#2563eb" />
-          <div className="w-full max-w-md mx-auto my-auto py-6 lg:py-10 relative z-10">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-              <Search size={24} />
+      <div className="min-h-screen w-full flex bg-white">
+        {/* Left panel — choose a school */}
+        <div className="w-full lg:w-1/2 min-h-screen bg-white flex flex-col lg:p-8 lg:overflow-y-auto relative overflow-hidden">
+          {/* Mobile hero — dark brand background above the form */}
+          <div
+            className="lg:hidden relative px-5 pt-6 pb-8 overflow-hidden"
+            style={{ backgroundImage: heroGradient }}
+          >
+            <div className="mb-5">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-white bg-white/15">
+                  <Search size={18} />
+                </div>
+                <div>
+                  <p className="text-white font-bold text-sm">Smart Campus</p>
+                  <p className="text-white/75 text-xs">School Portal</p>
+                </div>
+              </div>
             </div>
-            <h1 className="text-2xl font-bold text-slate-950 text-center">Choose your school first</h1>
-            <p className="mt-2 text-sm text-slate-500 text-center">
+
+            <h1 className="text-white text-3xl font-bold mb-2">Choose your school first</h1>
+            <p className="text-white/75 text-sm">
               Your portal branding and login access are loaded from the selected school profile.
             </p>
-            <Link href="/school" className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white hover:bg-blue-800">
-              Search for school
-            </Link>
-
-            {/* PWA install when no school is selected yet */}
-            {pwaState === 'ready' && (
-              <button
-                type="button"
-                onClick={pwaInstall}
-                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-purple-200 bg-purple-50 px-4 py-3 text-sm font-bold text-purple-700 hover:bg-purple-100"
-              >
-                <Download size={16} />
-                Install App
-              </button>
-            )}
-            {pwaState === 'ios' && (
-              <button
-                type="button"
-                onClick={() => setShowIosHint(h => !h)}
-                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-purple-200 bg-purple-50 px-4 py-3 text-sm font-bold text-purple-700 hover:bg-purple-100"
-              >
-                <Smartphone size={16} />
-                Add to Home Screen
-              </button>
-            )}
-            {showIosHint && pwaState === 'ios' && (
-              <div className="mt-2 rounded-xl border border-purple-100 bg-purple-50 p-3 text-xs text-purple-800 space-y-1.5">
-                <p className="font-semibold">To install on iOS:</p>
-                <p>1. Tap the <strong>Share</strong> button (⎋) in Safari's toolbar.</p>
-                <p>2. Scroll down and tap <strong>"Add to Home Screen"</strong>.</p>
-                <p>3. Tap <strong>"Add"</strong> to confirm.</p>
-              </div>
-            )}
           </div>
-        </div>
 
-        {/* Right side - Background image (50% width on desktop, hidden on mobile) */}
-        <div className="hidden lg:block lg:w-1/2 min-h-screen relative">
-          <div 
-            className="absolute inset-0 bg-cover bg-center"
-            style={{
-              backgroundImage: `url('/images/studentgroup2.jpg')`,
-            }}
-          />
-          <div className="absolute inset-0 bg-black/80" />
-          <div className="absolute inset-0 flex items-center justify-center p-8">
-            <div className="text-white max-w-md">
-              <h2 className="text-3xl font-bold mb-4">Welcome to SmartCampus</h2>
-              <p className="text-lg mb-8 text-gray-100">Join thousands of schools using our platform to manage academics, finances, and student life efficiently.</p>
-              <div className="space-y-5">
-                <div className="flex items-start">
-                  <div className="w-10 h-10 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center mr-4 flex-shrink-0">
-                    <BookOpen className="w-5 h-5 text-blue-300" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-lg mb-1 text-white">Comprehensive Academic Management</h3>
-                    <p className="text-gray-100 text-sm">Manage grades, attendance, timetables, and curriculum all in one place.</p>
-                  </div>
-                </div>
-                <div className="flex items-start">
-                  <div className="w-10 h-10 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center mr-4 flex-shrink-0">
-                    <Shield className="w-5 h-5 text-blue-300" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-lg mb-1 text-white">Secure Financial Transactions</h3>
-                    <p className="text-gray-100 text-sm">Process payments, track expenses, and manage school finances securely.</p>
-                  </div>
-                </div>
-                <div className="flex items-start">
-                  <div className="w-10 h-10 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center mr-4 flex-shrink-0">
-                    <MessageSquare className="w-5 h-5 text-blue-300" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-lg mb-1 text-white">Real-time Communication Tools</h3>
-                    <p className="text-gray-100 text-sm">Connect with parents, staff, and students through instant messaging and notifications.</p>
-                  </div>
-                </div>
+          <div className="w-full max-w-md mx-auto lg:my-auto px-5 pt-5 pb-8 lg:p-0 lg:py-10 relative z-10">
+            <div className="hidden lg:block text-center">
+              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl text-white" style={{ background: gradient }}>
+                <Search size={24} />
               </div>
+              <h1 className="text-gray-900 text-3xl font-bold mb-2">Choose your school first</h1>
+              <p className="text-gray-500 text-sm">
+                Your portal branding and login access are loaded from the selected school profile.
+              </p>
+            </div>
+
+            <div className="mt-4 lg:mt-6 space-y-3">
+              <Link
+                href="/school"
+                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-3xl text-white font-bold text-sm transition-all"
+                style={{ background: gradient, boxShadow: gradientShadow }}
+              >
+                <Search size={16} />
+                Search for school
+              </Link>
             </div>
           </div>
         </div>
+
+        {/* Right panel — gradient */}
+        <div
+          className="hidden lg:block lg:w-1/2 min-h-screen relative overflow-hidden rounded-l-[200px] border-y-[22px] border-transparent bg-clip-padding"
+          style={{ backgroundImage: gradient }}
+        >
+          <AuthIllustration />
+          <div className="absolute inset-0 flex items-center justify-center p-8">
+            <div className="max-w-md text-center text-white">
+              <h2 className="text-4xl xl:text-5xl font-bold leading-tight">Smart Campus</h2>
+              <p className="mt-4 text-lg xl:text-xl text-white/85">Find your school to open its portal.</p>
+            </div>
+          </div>
+        </div>
+
+        {installModal}
       </div>
     );
   }
 
   const logo = normalizeSchoolLogo(school.logo);
-  const primary = school.primaryColor || '#1d4ed8';
-  const secondary = school.secondaryColor || '#eff6ff';
-  const accent = school.accentColor || '#84cc16';
-  const idLabel = tab === 'student' ? 'Student Name or ID' : tab === 'staff' ? 'Staff Name or ID' : 'Admin ID';
-  const idPlaceholder = tab === 'student' ? 'e.g. David Emmanuel' : tab === 'staff' ? 'e.g. John Smith or STF001' : 'e.g. ADM001';
+  const idLabel = tab === 'student' ? 'Student Name or ID' : tab === 'staff' ? 'Staff Name or ID' : tab === 'admin' ? 'Admin ID' : 'Name or ID';
+  const idPlaceholder = tab === 'student' ? 'e.g. David Emmanuel' : tab === 'staff' ? 'e.g. John Smith or STF001' : tab === 'admin' ? 'e.g. ADM001' : 'Select a category first';
+  const idHint = tab === 'student'
+    ? 'Start typing at least 2 letters of the student’s name (or their ID) and pick your name from the list that appears.'
+    : tab === 'staff'
+    ? 'Start typing at least 2 letters of the staff member’s name (or their staff ID) and pick your account from the list that appears.'
+    : tab === 'admin'
+    ? 'Enter the Admin ID given to you by the school, e.g. ADM001.'
+    : 'Select a category above first, then type a name or ID.';
+  const panel = tab ? PANELS[tab] : DEFAULT_PANEL;
 
   return (
-    <div className="portal-theme min-h-screen w-full flex">
-      <ChristmasDecor />
-      {/* Left side - Login form (50% width on desktop) */}
-      <div className="w-full lg:w-1/2 min-h-screen bg-white flex flex-col p-4 lg:p-8 lg:overflow-y-auto relative overflow-hidden">
-        <BubbleField variant="light" primaryColor={primary} />
-        <div className="w-full max-w-md mx-auto my-auto py-6 lg:py-10 relative z-10">
-          {/* School Header */}
-          <div className="mb-8">
-            <div className="flex items-center gap-3 mb-4">
+    <div className="min-h-screen w-full flex bg-white">
+      {/* Left panel — login form */}
+      <div className="w-full lg:w-1/2 min-h-screen bg-white flex flex-col lg:p-8 lg:overflow-y-auto relative overflow-hidden">
+        {/* Mobile hero — dark brand background above the form */}
+        <div
+          className="lg:hidden relative px-5 pt-6 pb-8 overflow-hidden"
+          style={{ backgroundImage: heroGradient }}
+        >
+          {/* School header */}
+          <div className="mb-5">
+            <div className="flex items-center gap-3">
               {logo ? (
-                <img src={logo} alt={`${school.name} logo`} className="w-10 h-10 rounded-full object-cover" />
+                <img src={logo} alt={`${school.name} logo`} className="w-10 h-10 rounded-xl object-cover flex-shrink-0" />
               ) : (
-                <div className="flex w-10 h-10 items-center justify-center rounded-full bg-gray-100 text-lg font-bold text-gray-900">
-                  {school.name.charAt(0)}
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-white bg-white/15">
+                  <GraduationCap size={18} />
                 </div>
               )}
-              <div className="flex-1">
-                <p className="text-gray-900 font-bold text-sm">{school.name}</p>
-                {school.slogan && <p className="text-gray-600 text-xs">{school.slogan}</p>}
+              <div className="min-w-0 flex-1">
+                <p className="text-white font-bold text-sm truncate">{school.name}</p>
+                {school.slogan && <p className="text-white/75 text-xs truncate">{school.slogan}</p>}
               </div>
             </div>
           </div>
 
-          <h1 className="text-gray-900 text-3xl font-bold mb-2">
+          <h1 className="text-white text-3xl font-bold mb-2">
             Welcome back <span className="animate-wave">👋</span>
           </h1>
-          <p className="text-gray-600 text-sm mb-8">Enter your details to login</p>
+          <p className="text-white/75 text-sm">Enter your details to login</p>
+        </div>
 
-          {/* Role Tabs */}
-          <div className="flex gap-3 mb-8">
-            {TABS.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                onClick={() => switchTab(id)}
-                className={clsx(
-                  'flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold transition-all',
-                  tab === id 
-                    ? 'text-white' 
-                    : 'text-gray-600 hover:text-gray-900',
-                )}
-                style={
-                  tab === id 
-                    ? { background: primary, boxShadow: `0 4px 15px ${primary}55` }
-                    : {}
-                }
-              >
-                <Icon size={16} />
-                {label}
-              </button>
-            ))}
+        <div className="w-full max-w-md mx-auto lg:my-auto px-5 pt-5 pb-8 lg:p-0 lg:py-10 relative z-10">
+          {/* School header (desktop) */}
+          <div className="hidden lg:block mb-8">
+            <div className="flex items-center gap-3 mb-4">
+              {logo ? (
+                <img src={logo} alt={`${school.name} logo`} className="w-10 h-10 rounded-xl object-cover flex-shrink-0" />
+              ) : (
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-white" style={{ background: gradient }}>
+                  <GraduationCap size={18} />
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="text-gray-900 font-bold text-sm truncate">{school.name}</p>
+                {school.slogan && <p className="text-gray-500 text-xs truncate">{school.slogan}</p>}
+              </div>
+            </div>
           </div>
+
+          <h1 className="hidden lg:block text-gray-900 text-3xl font-bold mb-2">
+            Welcome back <span className="animate-wave">👋</span>
+          </h1>
+          <p className="hidden lg:block text-gray-500 text-sm mb-8">Enter your details to login</p>
 
           {/* Login Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Category selector */}
+            <div>
+              <label htmlFor="login-category" className="text-xs font-bold uppercase tracking-wider block mb-2" style={{ color: primary }}>
+                Select Category
+              </label>
+              <div className="relative">
+                <span
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full text-white z-10"
+                  style={{ background: gradient }}
+                >
+                  <Users size={16} />
+                </span>
+                <select
+                  id="login-category"
+                  value={tab}
+                  onChange={(event) => switchTab(event.target.value as Role)}
+                  required
+                  className="w-full rounded-3xl pl-[3.75rem] pr-12 py-3.5 text-sm font-semibold appearance-none cursor-pointer focus:outline-none transition-all"
+                  style={{
+                    background: '#ffffff',
+                    border: `2px solid ${tab ? primary : primary + '73'}`,
+                    color: tab ? '#111827' : '#6b7280',
+                    boxShadow: `0 4px 15px ${primary}33`,
+                  }}
+                  onFocus={(event) => {
+                    event.currentTarget.style.borderColor = primary;
+                    event.currentTarget.style.background = '#ffffff';
+                    event.currentTarget.style.boxShadow = `0 0 0 4px ${primary}2e`;
+                  }}
+                  onBlur={(event) => {
+                    event.currentTarget.style.borderColor = tab ? primary : primary + '73';
+                    event.currentTarget.style.boxShadow = `0 4px 15px ${primary}33`;
+                  }}
+                >
+                  <option value="" disabled>Select a category</option>
+                  {CATEGORIES.map(({ id, label }) => (
+                    <option key={id} value={id}>{label}</option>
+                  ))}
+                </select>
+                <ChevronDown
+                  size={18}
+                  strokeWidth={2.5}
+                  className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2"
+                  style={{ color: primary }}
+                />
+              </div>
+            </div>
+
             {/* ID Input */}
             <div>
-              <label className="text-gray-600 text-xs font-semibold uppercase tracking-wider block mb-2">{idLabel}</label>
+              <label className="text-gray-500 text-xs font-semibold uppercase tracking-wider block mb-2">{idLabel}</label>
               <div className="relative" ref={sugRef}>
                 <input
                   type="text"
@@ -219,23 +324,21 @@ export default function LoginPage() {
                   onFocus={(event) => {
                     event.currentTarget.style.borderColor = primary;
                     event.currentTarget.style.background = 'rgba(241, 245, 249, 0.8)';
+                    setIdHintOpen(true);
                     if (suggestions.length > 0) setShowSug(true);
                   }}
                   onBlur={(event) => {
                     event.currentTarget.style.borderColor = 'rgba(229, 231, 235, 0.8)';
                     event.currentTarget.style.background = 'rgba(249, 250, 251, 0.8)';
+                    setIdHintOpen(false);
                   }}
                   required
                   autoComplete="off"
-                  className="w-full rounded-lg px-4 py-3.5 text-gray-900 text-sm placeholder-gray-400 focus:outline-none transition-all"
-                  style={{ 
-                    background: 'rgba(249, 250, 251, 0.8)', 
-                    border: '1px solid rgba(229, 231, 235, 0.8)',
-                    color: '#111827'
-                  }}
+                  className="w-full rounded-3xl px-4 py-3.5 text-gray-900 text-sm placeholder-gray-400 focus:outline-none transition-all"
+                  style={INPUT_STYLE}
                 />
                 {showSug && suggestions.length > 0 && (
-                  <div className="absolute top-full left-0 right-0 mt-1 rounded-xl overflow-y-auto z-50 shadow-2xl" style={{ background: '#fff', border: '1px solid #e2e8f0', boxShadow: '0 8px 24px rgba(0,0,0,0.1)', maxHeight: '220px' }}>
+                  <div className="absolute top-full left-0 right-0 z-50 mt-2 max-h-56 overflow-y-auto rounded-xl border border-gray-200 bg-white py-1 shadow-xl">
                     {suggestions.map((s) => {
                       const isStaff = tab === 'staff';
                       const fullName = [s.firstname, s.lastname].filter(Boolean).join(' ');
@@ -252,33 +355,37 @@ export default function LoginPage() {
                             setLoginId(id);
                             setShowSug(false);
                           }}
-                          className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors text-left"
+                          className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-indigo-50"
                         >
-                          <div className="w-8 h-8 rounded-full flex-shrink-0 overflow-hidden bg-gray-100 border border-gray-200">
+                          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-50 text-sm font-bold text-indigo-700">
                             {imgUrl ? (
-                              <img src={imgUrl} alt={fullName} className="w-full h-full object-cover" />
+                              <img src={imgUrl} alt={fullName} className="h-full w-full object-cover" />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center text-gray-500 text-xs font-bold">
-                                {fullName.charAt(0).toUpperCase()}
-                              </div>
+                              fullName.charAt(0).toUpperCase()
                             )}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-gray-900 text-sm font-medium truncate">{fullName}</p>
-                            {subtitle && <p className="text-gray-400 text-xs truncate">{subtitle}</p>}
-                            <p className="text-gray-400 text-[11px] font-mono truncate">ID: {id}</p>
-                          </div>
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-semibold text-gray-900">{fullName}</span>
+                            {subtitle && <span className="block truncate text-xs text-gray-500">{subtitle}</span>}
+                            <span className="block truncate text-xs font-mono text-gray-400">ID: {id}</span>
+                          </span>
                         </button>
                       );
                     })}
                   </div>
                 )}
               </div>
+              {idHintOpen && (
+                <p className="mt-2 flex items-start gap-1.5 text-xs leading-snug text-gray-500">
+                  <Info size={13} className="mt-0.5 shrink-0" style={{ color: primary }} />
+                  <span>{idHint}</span>
+                </p>
+              )}
             </div>
 
             {/* Password Input */}
             <div>
-              <label className="text-gray-600 text-xs font-semibold uppercase tracking-wider block mb-2">Password</label>
+              <label className="text-gray-500 text-xs font-semibold uppercase tracking-wider block mb-2">Password</label>
               <div className="relative">
                 <input
                   type={showPw ? 'text' : 'password'}
@@ -286,22 +393,22 @@ export default function LoginPage() {
                   value={form.password}
                   onChange={(event) => setForm((prev) => ({ ...prev, password: event.target.value }))}
                   required
-                  className="w-full rounded-lg px-4 py-3.5 text-gray-900 text-sm placeholder-gray-400 focus:outline-none transition-all"
-                  style={{ 
-                    background: 'rgba(249, 250, 251, 0.8)', 
-                    border: '1px solid rgba(229, 231, 235, 0.8)',
-                    color: '#111827'
+                  className="w-full rounded-3xl px-4 py-3.5 text-gray-900 text-sm placeholder-gray-400 focus:outline-none transition-all"
+                  style={INPUT_STYLE}
+                  onFocus={(event) => {
+                    event.currentTarget.style.borderColor = primary;
+                    event.currentTarget.style.background = 'rgba(241, 245, 249, 0.8)';
                   }}
-                  onFocus={(event) => { 
-                    event.currentTarget.style.borderColor = primary; 
-                    event.currentTarget.style.background = 'rgba(241, 245, 249, 0.8)'; 
-                  }}
-                  onBlur={(event) => { 
-                    event.currentTarget.style.borderColor = 'rgba(229, 231, 235, 0.8)'; 
-                    event.currentTarget.style.background = 'rgba(249, 250, 251, 0.8)'; 
+                  onBlur={(event) => {
+                    event.currentTarget.style.borderColor = 'rgba(229, 231, 235, 0.8)';
+                    event.currentTarget.style.background = 'rgba(249, 250, 251, 0.8)';
                   }}
                 />
-                <button type="button" onClick={() => setShowPw((value) => !value)} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 transition-colors">
+                <button
+                  type="button"
+                  onClick={() => setShowPw((value) => !value)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 transition-colors"
+                >
                   {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
@@ -310,17 +417,17 @@ export default function LoginPage() {
             {/* Keep logged in & Forgot Password */}
             <div className="flex items-center justify-between pt-2">
               <label className="flex items-center gap-2 cursor-pointer">
-                <input 
-                  type="checkbox" 
-                  className="w-4 h-4 rounded border border-gray-300 bg-white cursor-pointer accent-current"
+                <input
+                  type="checkbox"
+                  className="w-4 h-4 rounded border border-gray-300 bg-white cursor-pointer"
                   style={{ accentColor: primary }}
                 />
                 <span className="text-gray-600 text-sm">Keep me logged in</span>
               </label>
-              <button 
-                type="button" 
-                onClick={() => window.location.href = '/forgot-password'} 
-                className="text-sm font-semibold text-gray-600 hover:text-gray-900 transition-colors"
+              <button
+                type="button"
+                onClick={() => window.location.href = '/forgot-password'}
+                className="text-sm font-semibold transition-colors hover:opacity-80"
                 style={{ color: primary }}
               >
                 Forgot Password?
@@ -328,119 +435,52 @@ export default function LoginPage() {
             </div>
 
             {/* Login Button */}
-            <button 
-              type="submit" 
-              disabled={loading} 
-              className="w-full py-3.5 rounded-lg text-white font-bold text-sm transition-all disabled:opacity-50 mt-4" 
-              style={{ 
-                background: primary, 
-                boxShadow: loading ? 'none' : `0 4px 20px ${primary}66` 
-              }}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 rounded-3xl text-white font-bold text-sm transition-all disabled:opacity-50 mt-4"
+              style={{ background: gradient, boxShadow: loading ? 'none' : gradientShadow }}
             >
               {loading
                 ? <span className="flex items-center justify-center gap-2">
-                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> 
-                    Logging in...
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Verifying…
                   </span>
-                : `Sign in as ${tab.charAt(0).toUpperCase() + tab.slice(1)}`}
+                : tab ? `Sign in as ${tab.charAt(0).toUpperCase() + tab.slice(1)}` : 'Sign in'}
             </button>
 
             {/* Change School Button */}
-            <Link 
+            <Link
               href="/school"
-              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-lg font-bold text-sm transition-all border mt-2"
-              style={{ 
-                borderColor: `${primary}33`,
+              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-3xl font-bold text-sm transition-all border mt-2"
+              style={{
+                borderColor: `${primary}40`,
                 color: primary,
-                backgroundColor: `${primary}05`
+                backgroundColor: `${primary}0a`,
               }}
             >
               <Search size={16} />
               Change School
             </Link>
-
-            {/* ── PWA Install Button ───────────────────────────────────────── */}
-            {pwaState === 'ready' && (
-              <button
-                type="button"
-                onClick={pwaInstall}
-                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-lg font-bold text-sm transition-all border mt-2 bg-purple-50 border-purple-200 text-purple-700 hover:bg-purple-100"
-              >
-                <Download size={16} />
-                Install App
-              </button>
-            )}
-
-            {pwaState === 'ios' && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setShowIosHint(h => !h)}
-                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-lg font-bold text-sm transition-all border mt-2 bg-purple-50 border-purple-200 text-purple-700 hover:bg-purple-100"
-                >
-                  <Smartphone size={16} />
-                  Add to Home Screen
-                </button>
-                {showIosHint && (
-                  <div className="rounded-xl border border-purple-100 bg-purple-50 p-3 text-xs text-purple-800 space-y-1.5">
-                    <p className="font-semibold">To install on iOS:</p>
-                    <p>1. Tap the <strong>Share</strong> button (⎋) in Safari's toolbar.</p>
-                    <p>2. Scroll down and tap <strong>"Add to Home Screen"</strong>.</p>
-                    <p>3. Tap <strong>"Add"</strong> to confirm.</p>
-                  </div>
-                )}
-              </>
-            )}
-            {/* ─────────────────────────────────────────────────────────────── */}
           </form>
         </div>
       </div>
 
-      {/* Right side - Background image (50% width on desktop, hidden on mobile) */}
-      <div className="hidden lg:block lg:w-1/2 min-h-screen relative">
-        <div 
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url('/images/studentgroup2.jpg')`,
-          }}
-        />
-        <div className="absolute inset-0 bg-black/80" />
+      {/* Right panel — gradient */}
+      <div
+        className="hidden lg:block lg:w-1/2 min-h-screen relative overflow-hidden rounded-l-[200px] border-y-[22px] border-transparent bg-clip-padding"
+        style={{ backgroundImage: gradient }}
+      >
+        <AuthIllustration />
         <div className="absolute inset-0 flex items-center justify-center p-8">
-          <div className="text-white max-w-md">
-            <h2 className="text-3xl font-bold mb-4">Welcome to SmartCampus</h2>
-            <p className="text-lg mb-8 text-gray-100">Join thousands of schools using our platform to manage academics, finances, and student life efficiently.</p>
-            <div className="space-y-5">
-              <div className="flex items-start">
-                <div className="w-10 h-10 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center mr-4 flex-shrink-0">
-                  <BookOpen className="w-5 h-5 text-blue-300" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-lg mb-1 text-white">Comprehensive Academic Management</h3>
-                  <p className="text-gray-100 text-sm">Manage grades, attendance, timetables, and curriculum all in one place.</p>
-                </div>
-              </div>
-              <div className="flex items-start">
-                <div className="w-10 h-10 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center mr-4 flex-shrink-0">
-                  <Shield className="w-5 h-5 text-blue-300" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-lg mb-1 text-white">Secure Financial Transactions</h3>
-                  <p className="text-gray-100 text-sm">Process payments, track expenses, and manage school finances securely.</p>
-                </div>
-              </div>
-              <div className="flex items-start">
-                <div className="w-10 h-10 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center mr-4 flex-shrink-0">
-                  <MessageSquare className="w-5 h-5 text-blue-300" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-lg mb-1 text-white">Real-time Communication Tools</h3>
-                  <p className="text-gray-100 text-sm">Connect with parents, staff, and students through instant messaging and notifications.</p>
-                </div>
-              </div>
-            </div>
+          <div className="max-w-md text-center text-white">
+            <h2 className="text-4xl xl:text-5xl font-bold leading-tight">{panel.title}</h2>
+            <p className="mt-4 text-lg xl:text-xl text-white/85">{panel.subtitle}</p>
           </div>
         </div>
       </div>
+
+      {installModal}
     </div>
   );
 }
