@@ -576,3 +576,140 @@ input::placeholder, textarea::placeholder {
 .prose [style*="text-align: center"] { text-align: center; }
 .prose [style*="text-align: right"]  { text-align: right; }
 .prose [style*="text-align: left"]   { text-align: left; }
+
+/* ── Landing (Jitter-style design system) ─────────────────────────────── */
+@keyframes jtScroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.jt-marquee { display: flex; width: max-content; animation: jtScroll 46s linear infinite; }
+.jt-marquee:hover { animation-play-state: paused; }
+.jt-marquee-slow { animation-duration: 70s; }
+.jt-fade-x {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+}
+
+.jt-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  height: 48px; padding: 0 22px; border-radius: 9999px;
+  font-weight: 500; font-size: 15px; line-height: 20px; white-space: nowrap; cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.jt-btn:active { transform: scale(.98); }
+.jt-btn-bold { font-weight: 700; }
+.jt-btn-lg { height: 54px; padding: 0 28px; font-size: 16px; }
+.jt-btn-sm { height: 40px; padding: 0 16px; font-size: 14px; }
+.jt-btn-violet { background: #2563eb; color: #fff; }
+.jt-btn-violet:hover { background: #1d4ed8; }
+.jt-btn-dark { background: #19171c; color: #fff; }
+.jt-btn-dark:hover { background: #2d2933; }
+.jt-btn-outline { background: #fff; color: #19171c; box-shadow: inset 0 0 0 1px #e5e4e7; }
+.jt-btn-outline:hover { background: #f2f1f3; }
+.jt-btn-white { background: #fff; color: #19171c; }
+.jt-btn-white:hover { background: #f2f1f3; }
+
+.jt-tag {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 8px 16px; border-radius: 9999px;
+  background: #bfdbfe;
+  font-size: 13px; line-height: 18px; font-weight: 600; color: #19171c;
+}
+a.jt-tag:hover { background: #93c5fd; }
+.jt-tag-dark { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); color: #fff; }
+
+@keyframes jtGrow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.jt-grow { animation: jtGrow 1s cubic-bezier(.16,1,.3,1) both; }
+.jt-grow-from-right { transform-origin: right; }
+.jt-grow-from-left  { transform-origin: left; }
+@media (prefers-reduced-motion: reduce) {
+  .jt-grow { animation: none; }
+}
+
+@keyframes jtKen {
+  0%   { transform: scale(1.06) translate3d(0, 0, 0); }
+  100% { transform: scale(1.14) translate3d(-2%, -2.5%, 0); }
+}
+.jt-ken { animation: jtKen 9s ease-in-out infinite alternate; will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  .jt-ken { animation: none; }
+}
+
+/* Lineup reveal: photo and name plate slide in, cycling through directions per slide */
+@keyframes jtFromLeft {
+  0%   { opacity: 0; transform: translateX(-110px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes jtFromRight {
+  0%   { opacity: 0; transform: translateX(110px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes jtFromTop {
+  0%   { opacity: 0; transform: translateY(-70px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes jtFromBottom {
+  0%   { opacity: 0; transform: translateY(70px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.jt-from-left   { animation: jtFromLeft .7s cubic-bezier(.16,1,.3,1) both; }
+.jt-from-right  { animation: jtFromRight .7s cubic-bezier(.16,1,.3,1) both; }
+.jt-from-top    { animation: jtFromTop .7s cubic-bezier(.16,1,.3,1) both; }
+.jt-from-bottom { animation: jtFromBottom .7s cubic-bezier(.16,1,.3,1) both; }
+@keyframes jtProgress {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+.jt-progress { animation: jtProgress 3.4s linear both; }
+@media (prefers-reduced-motion: reduce) {
+  .jt-from-left, .jt-from-right, .jt-from-top, .jt-from-bottom, .jt-progress { animation: none; }
+}
+
+/* Motion inside the feature UI mockups */
+@keyframes jtDash { to { stroke-dashoffset: -40; } }
+.jt-route { stroke-dasharray: 7 6; animation: jtDash 1.2s linear infinite; }
+
+@keyframes jtPing {
+  0%   { transform: scale(.55); opacity: .65; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.jt-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jtPing 1.8s cubic-bezier(0, 0, .2, 1) infinite;
+}
+
+@keyframes jtBarUp {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+.jt-bar-up { transform-origin: bottom; animation: jtBarUp .8s cubic-bezier(.16,1,.3,1) both; }
+
+@keyframes jtPop {
+  from { opacity: 0; transform: scale(.88); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.jt-pop { animation: jtPop .5s cubic-bezier(.16,1,.3,1) both; }
+
+@keyframes jtRowIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.jt-row-in { animation: jtRowIn .45s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jt-route, .jt-ping, .jt-bar-up, .jt-pop, .jt-row-in { animation: none; }
+}
+
+@keyframes jtFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+.jt-float { animation: jtFloat 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .jt-float { animation: none; }
+}
+

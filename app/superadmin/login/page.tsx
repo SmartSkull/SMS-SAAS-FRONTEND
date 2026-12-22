@@ -63,16 +63,16 @@ export default function SuperAdminLogin() {
                 <ShieldCheck size={18} />
               </div>
               <div>
-                <p className="text-white font-bold text-sm">Smart Campus</p>
-                <p className="text-white/75 text-xs">Super Admin — developer access</p>
+                <p className="text-white font-extrabold text-sm">Smart Campus</p>
+                <p className="text-white/80 text-xs font-medium">Super Admin — developer access</p>
               </div>
             </div>
           </div>
 
-          <h1 className="text-white text-3xl font-bold mb-2">
+          <h1 className="text-white text-3xl font-black leading-[1.02] tracking-[-0.03em] mb-2">
             Welcome back <span className="animate-wave">👋</span>
           </h1>
-          <p className="text-white/75 text-sm">Enter your details to login</p>
+          <p className="text-white/85 text-sm font-medium">Enter your details to login</p>
         </div>
 
         <div className="w-full max-w-md mx-auto lg:my-auto px-5 pt-5 pb-8 lg:p-0 lg:py-10 relative z-10">
@@ -83,22 +83,22 @@ export default function SuperAdminLogin() {
                 <ShieldCheck size={18} />
               </div>
               <div>
-                <p className="text-gray-900 font-bold text-sm">Smart Campus</p>
-                <p className="text-gray-500 text-xs">Super Admin — developer access</p>
+                <p className="text-[#141414] font-extrabold text-sm">Smart Campus</p>
+                <p className="text-[#2d2933] text-xs font-medium">Super Admin — developer access</p>
               </div>
             </div>
           </div>
 
-          <h1 className="hidden lg:block text-gray-900 text-3xl font-bold mb-2">
+          <h1 className="hidden lg:block text-[#141414] text-3xl font-black leading-[1.02] tracking-[-0.03em] mb-2">
             Welcome back <span className="animate-wave">👋</span>
           </h1>
-          <p className="hidden lg:block text-gray-500 text-sm mb-8">Enter your details to login</p>
+          <p className="hidden lg:block text-[#2d2933] text-sm font-medium mb-8">Enter your details to login</p>
 
           {/* Login Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email Input */}
             <div>
-              <label className="text-gray-500 text-xs font-semibold uppercase tracking-wider block mb-2">Email</label>
+              <label className="text-[#2d2933] text-xs font-bold uppercase tracking-wider block mb-2">Email</label>
               <input
                 type="email"
                 placeholder="superadmin@example.com"
@@ -121,7 +121,7 @@ export default function SuperAdminLogin() {
 
             {/* Password Input */}
             <div>
-              <label className="text-gray-500 text-xs font-semibold uppercase tracking-wider block mb-2">Password</label>
+              <label className="text-[#2d2933] text-xs font-bold uppercase tracking-wider block mb-2">Password</label>
               <div className="relative">
                 <input
                   type={showPw ? 'text' : 'password'}
@@ -161,7 +161,7 @@ export default function SuperAdminLogin() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 rounded-3xl text-white font-bold text-sm transition-all disabled:opacity-50 mt-4"
+              className="w-full py-3.5 rounded-3xl text-white font-extrabold text-sm transition-all disabled:opacity-50 mt-4"
               style={{ background: GRADIENT, boxShadow: loading ? 'none' : GRADIENT_SHADOW }}
             >
               {loading
@@ -197,7 +197,7 @@ export default function SuperAdminLogin() {
         <AuthIllustration />
         <div className="absolute inset-0 flex items-center justify-center p-8">
           <div className="max-w-md text-center text-white">
-            <h2 className="text-4xl xl:text-5xl font-bold leading-tight">Super Admin Console</h2>
+            <h2 className="text-4xl xl:text-5xl font-black leading-[0.98] tracking-[-0.04em]">Super Admin Console</h2>
             <p className="mt-4 text-lg xl:text-xl text-white/85">Manage every school on the platform from one place.</p>
           </div>
         </div>

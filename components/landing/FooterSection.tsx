@@ -1,42 +1,18 @@
 'use client';
-import { Shield, Smartphone, Star, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { Reveal } from './Reveal';
-
-export function TrustSection() {
-  return (
-    <section className="py-20 px-6 bg-blue-800">
-      <div className="max-w-4xl mx-auto text-center">
-        <Reveal>
-          <h2 className="text-3xl md:text-4xl font-black text-white leading-snug max-w-2xl mx-auto">
-            All data and payments are{' '}
-            <span className="text-blue-300">fully encrypted and secure.</span>
-          </h2>
-        </Reveal>
-        <Reveal delay={.1} className="flex flex-wrap justify-center gap-10 mt-12">
-          {[{ icon: Shield, l: 'End-to-end encryption' }, { icon: Zap, l: 'Real-time updates' }, { icon: Star, l: '99.9% uptime' }, { icon: Smartphone, l: 'Mobile-ready' }].map(({ icon: Icon, l }) => (
-            <div key={l} className="flex items-center gap-2.5 text-blue-200">
-              <Icon size={17} className="text-blue-300 shrink-0" />
-              <span className="text-sm font-medium">{l}</span>
-            </div>
-          ))}
-        </Reveal>
-      </div>
-    </section>
-  );
-}
 
 export function PhotoBreak() {
   return (
     <section className="relative h-[50vh] overflow-hidden">
       <img src="/images/studentgroup2.jpg" alt="" className="absolute inset-0 w-full h-full object-cover" />
-      <div className="absolute inset-0 bg-gray-950/65" />
+      <div className="absolute inset-0 bg-[#19171c]/70" />
       <div className="relative z-10 h-full flex items-center justify-center text-center px-6">
         <Reveal>
-          <p className="text-blue-300 text-xs font-bold uppercase tracking-widest mb-4">Trusted by schools across Nigeria</p>
-          <h2 className="text-4xl md:text-6xl font-black text-white leading-tight">
+          <p className="text-white/60 text-[13px] font-medium tracking-[0.08em] uppercase mb-4">Trusted by schools across Nigeria</p>
+          <h2 className="text-[clamp(2.25rem,5vw,4rem)] font-extrabold leading-[1.0] tracking-[-0.04em] text-white">
             Built for students<br />
-            <span className="text-blue-300">who deserve the best.</span>
+            <span className="text-white/60">who deserve the best.</span>
           </h2>
         </Reveal>
       </div>
@@ -46,30 +22,34 @@ export function PhotoBreak() {
 
 export function FinalCTA() {
   return (
-    <section className="relative py-28 px-6 overflow-hidden">
-      <img src="/images/studentgroup1.jpg" alt="" className="absolute inset-0 w-full h-full object-cover" />
-      <div className="absolute inset-0 bg-gray-950/80" />
-      <div className="relative z-10 max-w-3xl mx-auto text-center">
+    <section className="py-24 md:py-32 px-4 lg:px-5 bg-white">
+      <div className="max-w-[1100px] mx-auto text-center">
         <Reveal>
-          <p className="text-blue-300 text-xs font-bold uppercase tracking-widest mb-4">Get started today</p>
-          <h2 className="text-[clamp(2.5rem,5vw,4rem)] font-black text-white leading-tight mb-5">Join Smart Campus today</h2>
-          <p className="text-blue-100/70 text-[15px] mb-10 max-w-lg mx-auto">
+          <h2 className="text-[clamp(2.5rem,6vw,4.5rem)] font-black leading-[0.97] tracking-[-0.04em] text-[#19171c]">
+            Join Smart Campus today
+          </h2>
+          <p className="mt-5 text-[17px] leading-7 text-[#2d2933] font-medium max-w-lg mx-auto">
             Your school must be registered before staff and students can log in.
           </p>
-          <div className="flex flex-wrap gap-4 justify-center">
-            <Link href="/school/register" className="px-8 py-4 bg-white hover:bg-blue-50 text-blue-700 font-bold rounded-2xl text-[15px] transition-all shadow-lg">
-              Register Your School
+          <div className="mt-9 flex flex-wrap gap-3 justify-center">
+            <Link href="/school/register" className="jt-btn jt-btn-violet jt-btn-bold">
+              Register your school
             </Link>
-            <Link href="/school" className="px-8 py-4 btn-hero text-white font-semibold rounded-2xl text-[15px]" style={{ color: '#fff' }}>
-              Access Existing Portal
+            <Link href="/school" className="jt-btn jt-btn-dark">
+              Access existing portal
             </Link>
             <a
               href="https://drive.google.com/uc?export=download&id=17d-QLydS0545Pu6cg0WpSgfjmyVTsAQU"
-              target="_blank" rel="noreferrer"
-              className="flex items-center gap-2 px-8 py-4 bg-green-500 hover:bg-green-600 text-white font-bold rounded-2xl text-[15px] transition-all shadow-lg"
+              target="_blank"
+              rel="noreferrer"
+              className="jt-btn jt-btn-outline"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Download Android App
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Download Android app
             </a>
           </div>
         </Reveal>
@@ -80,36 +60,50 @@ export function FinalCTA() {
 
 export function Footer() {
   return (
-    <footer className="bg-blue-900 px-6 py-12">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row justify-between gap-10 mb-10">
-          <div>
-            <img src="/images/logo.png" alt="Smart Campus" className="h-16 w-auto" />
-            <p className="text-blue-200/60 text-sm max-w-xs leading-7">Complete school management platform for Nigerian schools.</p>
+    <footer className="bg-white px-4 lg:px-5 pt-16 pb-10 border-t border-[#e5e4e7]">
+      <div className="max-w-[1440px] mx-auto">
+        <div className="flex flex-col md:flex-row justify-between gap-12 mb-14">
+          <div className="max-w-xs">
+            <Link href="/" className="flex items-center gap-2.5">
+              <img src="/images/logo2.png" alt="Smart Campus" className="h-10 w-10 rounded-lg object-cover" />
+              <span className="text-[17px] font-extrabold tracking-[-0.02em] text-[#19171c]">Smart Campus</span>
+            </Link>
+            <p className="mt-4 text-[14px] leading-6 text-[#2d2933] font-medium">
+              Complete school management platform for Nigerian schools.
+            </p>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-10 text-sm text-blue-200/50">
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-10 text-[14px]">
             <div>
-              <p className="text-white font-bold mb-4">Platform</p>
+              <p className="text-[#19171c] font-extrabold mb-4">Platform</p>
               {[['Features', '/features'], ['How it works', '/how-it-works'], ['Register', '/school/register']].map(([l, h]) => (
-                <Link key={l} href={h} className="block py-1.5 hover:text-white transition-colors">{l}</Link>
+                <Link key={l} href={h} className="block py-1.5 text-[#6e6e73] hover:text-[#19171c] transition-colors">{l}</Link>
               ))}
             </div>
             <div>
-              <p className="text-white font-bold mb-4">Portal</p>
+              <p className="text-[#19171c] font-extrabold mb-4">Portal</p>
               {[['Log in', '/school'], ['Student portal', '/login'], ['Staff portal', '/login']].map(([l, h]) => (
-                <Link key={l} href={h} className="block py-1.5 hover:text-white transition-colors">{l}</Link>
+                <Link key={l} href={h} className="block py-1.5 text-[#6e6e73] hover:text-[#19171c] transition-colors">{l}</Link>
               ))}
             </div>
             <div>
-              <p className="text-white font-bold mb-4">Contact</p>
-              <a href="mailto:email@smartcampus.com.ng" className="block py-1.5 hover:text-white transition-colors">Email us</a>
-              <a href="https://wa.me/2347031882197" className="block py-1.5 hover:text-white transition-colors">WhatsApp</a>
-              <a href="tel:+2348000000000" className="block py-1.5 hover:text-white transition-colors">Call us</a>
-              <a href="https://drive.google.com/uc?export=download&id=17d-QLydS0545Pu6cg0WpSgfjmyVTsAQU" target="_blank" rel="noreferrer" className="block py-1.5 hover:text-white transition-colors text-green-400">⬇ Download App</a>
+              <p className="text-[#19171c] font-extrabold mb-4">Contact</p>
+              <a href="mailto:email@smartcampus.com.ng" className="block py-1.5 text-[#6e6e73] hover:text-[#19171c] transition-colors">Email us</a>
+              <a href="https://wa.me/2347031882197" className="block py-1.5 text-[#6e6e73] hover:text-[#19171c] transition-colors">WhatsApp</a>
+              <a href="tel:+2348000000000" className="block py-1.5 text-[#6e6e73] hover:text-[#19171c] transition-colors">Call us</a>
+              <a
+                href="https://drive.google.com/uc?export=download&id=17d-QLydS0545Pu6cg0WpSgfjmyVTsAQU"
+                target="_blank"
+                rel="noreferrer"
+                className="block py-1.5 text-[#2563eb] hover:text-[#1d4ed8] transition-colors"
+              >
+                ↓ Download app
+              </a>
             </div>
           </div>
         </div>
-        <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-blue-200/30">
+
+        <div className="border-t border-[#e5e4e7] pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-[#97979b]">
           <p>© {new Date().getFullYear()} Smart Campus.</p>
           <p>All rights reserved</p>
         </div>

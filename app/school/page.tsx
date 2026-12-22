@@ -71,14 +71,14 @@ export default function SchoolSearchPage() {
                 className="w-10 h-10 rounded-xl object-cover flex-shrink-0 bg-white"
               />
               <div>
-                <p className="text-white font-bold text-sm">Smart Campus</p>
-                <p className="text-white/75 text-xs">School Portal</p>
+                <p className="text-white font-extrabold text-sm">Smart Campus</p>
+                <p className="text-white/80 text-xs font-medium">School Portal</p>
               </div>
             </div>
           </div>
 
-          <h1 className="text-white text-3xl font-bold mb-2">Find your school</h1>
-          <p className="text-white/75 text-sm">
+          <h1 className="text-white text-3xl font-black leading-[1.02] tracking-[-0.03em] mb-2">Find your school</h1>
+          <p className="text-white/85 text-sm font-medium">
             Search and select your school before signing in.
           </p>
         </div>
@@ -100,14 +100,14 @@ export default function SchoolSearchPage() {
                 className="w-10 h-10 rounded-xl object-cover flex-shrink-0"
               />
               <div>
-                <p className="text-gray-900 font-bold text-sm">Smart Campus</p>
-                <p className="text-gray-500 text-xs">School Portal</p>
+                <p className="text-[#141414] font-extrabold text-sm">Smart Campus</p>
+                <p className="text-[#2d2933] text-xs font-medium">School Portal</p>
               </div>
             </div>
           </div>
 
-          <h1 className="hidden lg:block text-gray-900 text-3xl font-bold mb-2">Find your school</h1>
-          <p className="hidden lg:block text-gray-500 text-sm mb-8">
+          <h1 className="hidden lg:block text-[#141414] text-3xl font-black leading-[1.02] tracking-[-0.03em] mb-2">Find your school</h1>
+          <p className="hidden lg:block text-[#2d2933] text-sm font-medium mb-8">
             Search and select your school before signing in. The portal will use the selected school information from the database.
           </p>
 
@@ -177,21 +177,21 @@ export default function SchoolSearchPage() {
                       {logo ? <img src={logo} alt="" className="h-full w-full rounded-xl object-cover" /> : <Building2 size={26} />}
                     </div>
                     <div className="min-w-0 flex-1 lg:hidden">
-                      <h2 className="break-words text-base font-bold leading-snug text-gray-900">{school.name}</h2>
-                      {school.slogan && <p className="mt-1 text-sm leading-5 text-gray-500">{school.slogan}</p>}
+                      <h2 className="break-words text-base font-extrabold leading-snug text-[#141414]">{school.name}</h2>
+                      {school.slogan && <p className="mt-1 text-sm leading-5 text-[#2d2933] font-medium">{school.slogan}</p>}
                     </div>
                   </div>
 
                   <div className="hidden min-w-0 flex-1 lg:block">
-                    <h2 className="truncate text-base font-bold text-gray-900">{school.name}</h2>
-                    {school.slogan && <p className="mt-1 truncate text-sm text-gray-500">{school.slogan}</p>}
-                    <div className="mt-2 flex flex-wrap gap-3 text-xs text-gray-500">
+                    <h2 className="truncate text-base font-extrabold text-[#141414]">{school.name}</h2>
+                    {school.slogan && <p className="mt-1 truncate text-sm text-[#2d2933] font-medium">{school.slogan}</p>}
+                    <div className="mt-2 flex flex-wrap gap-3 text-xs text-[#2d2933]">
                       {school.location && <span className="inline-flex min-w-0 items-center gap-1"><MapPin size={13} className="shrink-0" /><span className="truncate">{school.location}</span></span>}
                       {school.telephone && <span className="inline-flex items-center gap-1"><Phone size={13} />{school.telephone}</span>}
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-3 text-xs text-gray-500 lg:hidden">
+                  <div className="flex flex-wrap gap-3 text-xs text-[#2d2933] lg:hidden">
                     {school.location && <span className="inline-flex min-w-0 items-center gap-1"><MapPin size={13} className="shrink-0" /><span className="break-words">{school.location}</span></span>}
                     {school.telephone && <span className="inline-flex items-center gap-1"><Phone size={13} />{school.telephone}</span>}
                   </div>
@@ -217,7 +217,7 @@ export default function SchoolSearchPage() {
         <AuthIllustration />
         <div className="absolute inset-0 flex items-center justify-center p-8">
           <div className="max-w-md text-center text-white">
-            <h2 className="text-4xl xl:text-5xl font-bold leading-tight">Welcome to Smart Campus</h2>
+            <h2 className="text-4xl xl:text-5xl font-black leading-[0.98] tracking-[-0.04em]">Welcome to Smart Campus</h2>
             <p className="mt-4 text-lg xl:text-xl text-white/85">Find your school to open its portal.</p>
           </div>
         </div>

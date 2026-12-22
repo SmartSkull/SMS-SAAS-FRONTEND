@@ -6,6 +6,7 @@ import {
   Search, Shield, Building2, Users, Clock, Ban, KeyRound, X, Eye, EyeOff,
 } from 'lucide-react';
 import Cookies from 'js-cookie';
+import PricingEditor from '@/components/superadmin/PricingEditor';
 
 const BACKEND = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
 
@@ -55,6 +56,7 @@ export default function SuperAdminDashboard() {
   const [newPw, setNewPw] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
+  const [tab, setTab] = useState<'schools' | 'pricing'>('schools');
 
   const showToast = (msg: string, ok = true) => {
     setToast({ msg, ok });
@@ -149,6 +151,24 @@ export default function SuperAdminDashboard() {
             <Shield size={18} className="text-white" />
           </div>
           <span className="font-bold text-white">Super Admin Dashboard</span>
+          <div className="ml-4 flex items-center gap-1 bg-gray-800/60 border border-gray-800 rounded-xl p-1">
+            <button
+              onClick={() => setTab('schools')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                tab === 'schools' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:text-white'
+              }`}
+            >
+              Schools
+            </button>
+            <button
+              onClick={() => setTab('pricing')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                tab === 'pricing' ? 'bg-purple-600 text-white' : 'text-gray-400 hover:text-white'
+              }`}
+            >
+              Pricing
+            </button>
+          </div>
         </div>
         <button onClick={logout} className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
           <LogOut size={16} /> Logout
@@ -157,6 +177,10 @@ export default function SuperAdminDashboard() {
 
       <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
 
+        {tab === 'pricing' ? (
+          <PricingEditor />
+        ) : (
+          <>
         {/* Stats */}
         {stats && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -295,6 +319,8 @@ export default function SuperAdminDashboard() {
             </div>
           )}
         </div>
+          </>
+        )}
       </div>
 
       {/* Edit Modal */}

@@ -82,8 +82,8 @@ export default function LoginPage() {
             className="w-12 h-12 rounded-xl object-cover border border-purple-100 flex-shrink-0"
           />
           <div className="flex-1 min-w-0">
-            <p className="text-gray-900 font-bold text-base">Install Smart Campus</p>
-            <p className="text-gray-500 text-sm mt-0.5">
+            <p className="text-[#141414] font-extrabold text-base">Install Smart Campus</p>
+            <p className="text-[#2d2933] text-sm font-medium mt-0.5">
               {pwaState === 'ios'
                 ? 'Add it to your home screen for a faster, full-screen experience.'
                 : 'Install for quick access — works offline, no app store required.'}
@@ -104,7 +104,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => { pwaInstall(); setInstallModalOpen(false); }}
-              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-3xl text-white font-bold text-sm transition-all"
+              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-3xl text-white font-extrabold text-sm transition-all"
               style={{ background: gradient, boxShadow: gradientShadow }}
             >
               <Download size={16} />
@@ -140,14 +140,14 @@ export default function LoginPage() {
                   <Search size={18} />
                 </div>
                 <div>
-                  <p className="text-white font-bold text-sm">Smart Campus</p>
-                  <p className="text-white/75 text-xs">School Portal</p>
+                  <p className="text-white font-extrabold text-sm">Smart Campus</p>
+                  <p className="text-white/80 text-xs font-medium">School Portal</p>
                 </div>
               </div>
             </div>
 
-            <h1 className="text-white text-3xl font-bold mb-2">Choose your school first</h1>
-            <p className="text-white/75 text-sm">
+            <h1 className="text-white text-3xl font-black leading-[1.02] tracking-[-0.03em] mb-2">Choose your school first</h1>
+            <p className="text-white/85 text-sm font-medium">
               Your portal branding and login access are loaded from the selected school profile.
             </p>
           </div>
@@ -157,8 +157,8 @@ export default function LoginPage() {
               <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl text-white" style={{ background: gradient }}>
                 <Search size={24} />
               </div>
-              <h1 className="text-gray-900 text-3xl font-bold mb-2">Choose your school first</h1>
-              <p className="text-gray-500 text-sm">
+              <h1 className="text-[#141414] text-3xl font-black leading-[1.02] tracking-[-0.03em] mb-2">Choose your school first</h1>
+              <p className="text-[#2d2933] text-sm font-medium">
                 Your portal branding and login access are loaded from the selected school profile.
               </p>
             </div>
@@ -166,7 +166,7 @@ export default function LoginPage() {
             <div className="mt-4 lg:mt-6 space-y-3">
               <Link
                 href="/school"
-                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-3xl text-white font-bold text-sm transition-all"
+                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-3xl text-white font-extrabold text-sm transition-all"
                 style={{ background: gradient, boxShadow: gradientShadow }}
               >
                 <Search size={16} />
@@ -184,7 +184,7 @@ export default function LoginPage() {
           <AuthIllustration />
           <div className="absolute inset-0 flex items-center justify-center p-8">
             <div className="max-w-md text-center text-white">
-              <h2 className="text-4xl xl:text-5xl font-bold leading-tight">Smart Campus</h2>
+              <h2 className="text-4xl xl:text-5xl font-black leading-[0.98] tracking-[-0.04em]">Smart Campus</h2>
               <p className="mt-4 text-lg xl:text-xl text-white/85">Find your school to open its portal.</p>
             </div>
           </div>
@@ -227,16 +227,16 @@ export default function LoginPage() {
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-white font-bold text-sm truncate">{school.name}</p>
-                {school.slogan && <p className="text-white/75 text-xs truncate">{school.slogan}</p>}
+                <p className="text-white font-extrabold text-sm truncate">{school.name}</p>
+                {school.slogan && <p className="text-white/80 text-xs font-medium truncate">{school.slogan}</p>}
               </div>
             </div>
           </div>
 
-          <h1 className="text-white text-3xl font-bold mb-2">
+          <h1 className="text-white text-3xl font-black leading-[1.02] tracking-[-0.03em] mb-2">
             Welcome back <span className="animate-wave">👋</span>
           </h1>
-          <p className="text-white/75 text-sm">Enter your details to login</p>
+          <p className="text-white/85 text-sm font-medium">Enter your details to login</p>
         </div>
 
         <div className="w-full max-w-md mx-auto lg:my-auto px-5 pt-5 pb-8 lg:p-0 lg:py-10 relative z-10">
@@ -251,16 +251,16 @@ export default function LoginPage() {
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-gray-900 font-bold text-sm truncate">{school.name}</p>
-                {school.slogan && <p className="text-gray-500 text-xs truncate">{school.slogan}</p>}
+                <p className="text-[#141414] font-extrabold text-sm truncate">{school.name}</p>
+                {school.slogan && <p className="text-[#2d2933] text-xs font-medium truncate">{school.slogan}</p>}
               </div>
             </div>
           </div>
 
-          <h1 className="hidden lg:block text-gray-900 text-3xl font-bold mb-2">
+          <h1 className="hidden lg:block text-[#141414] text-3xl font-black leading-[1.02] tracking-[-0.03em] mb-2">
             Welcome back <span className="animate-wave">👋</span>
           </h1>
-          <p className="hidden lg:block text-gray-500 text-sm mb-8">Enter your details to login</p>
+          <p className="hidden lg:block text-[#2d2933] text-sm font-medium mb-8">Enter your details to login</p>
 
           {/* Login Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -314,7 +314,7 @@ export default function LoginPage() {
 
             {/* ID Input */}
             <div>
-              <label className="text-gray-500 text-xs font-semibold uppercase tracking-wider block mb-2">{idLabel}</label>
+              <label className="text-[#2d2933] text-xs font-bold uppercase tracking-wider block mb-2">{idLabel}</label>
               <div className="relative" ref={sugRef}>
                 <input
                   type="text"
@@ -366,7 +366,7 @@ export default function LoginPage() {
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-semibold text-gray-900">{fullName}</span>
-                            {subtitle && <span className="block truncate text-xs text-gray-500">{subtitle}</span>}
+                            {subtitle && <span className="block truncate text-xs text-[#2d2933]">{subtitle}</span>}
                             <span className="block truncate text-xs font-mono text-gray-400">ID: {id}</span>
                           </span>
                         </button>
@@ -376,7 +376,7 @@ export default function LoginPage() {
                 )}
               </div>
               {idHintOpen && (
-                <p className="mt-2 flex items-start gap-1.5 text-xs leading-snug text-gray-500">
+                <p className="mt-2 flex items-start gap-1.5 text-xs leading-snug text-[#2d2933]">
                   <Info size={13} className="mt-0.5 shrink-0" style={{ color: primary }} />
                   <span>{idHint}</span>
                 </p>
@@ -385,7 +385,7 @@ export default function LoginPage() {
 
             {/* Password Input */}
             <div>
-              <label className="text-gray-500 text-xs font-semibold uppercase tracking-wider block mb-2">Password</label>
+              <label className="text-[#2d2933] text-xs font-bold uppercase tracking-wider block mb-2">Password</label>
               <div className="relative">
                 <input
                   type={showPw ? 'text' : 'password'}
@@ -438,7 +438,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 rounded-3xl text-white font-bold text-sm transition-all disabled:opacity-50 mt-4"
+              className="w-full py-3.5 rounded-3xl text-white font-extrabold text-sm transition-all disabled:opacity-50 mt-4"
               style={{ background: gradient, boxShadow: loading ? 'none' : gradientShadow }}
             >
               {loading
@@ -474,7 +474,7 @@ export default function LoginPage() {
         <AuthIllustration />
         <div className="absolute inset-0 flex items-center justify-center p-8">
           <div className="max-w-md text-center text-white">
-            <h2 className="text-4xl xl:text-5xl font-bold leading-tight">{panel.title}</h2>
+            <h2 className="text-4xl xl:text-5xl font-black leading-[0.98] tracking-[-0.04em]">{panel.title}</h2>
             <p className="mt-4 text-lg xl:text-xl text-white/85">{panel.subtitle}</p>
           </div>
         </div>

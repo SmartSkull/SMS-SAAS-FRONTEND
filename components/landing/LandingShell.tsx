@@ -12,8 +12,8 @@ export function LandingShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('scroll', fn);
   }, []);
   return (
-    <div className="bg-[#eef2f7] text-gray-900 overflow-x-hidden">
-      <Navbar scrolled={scrolled} menu={menu} setMenu={setMenu} />
+    <div className="bg-white text-[#19171c] overflow-x-hidden">
+      <Navbar scrolled={scrolled} menu={menu} setMenu={setMenu} overHero />
       {children}
       <Footer />
     </div>

@@ -65,8 +65,8 @@ export default function ForgotPasswordPage() {
             className="w-12 h-12 rounded-xl object-cover border border-purple-100 flex-shrink-0"
           />
           <div className="flex-1 min-w-0">
-            <p className="text-gray-900 font-bold text-base">Install Smart Campus</p>
-            <p className="text-gray-500 text-sm mt-0.5">
+            <p className="text-[#141414] font-extrabold text-base">Install Smart Campus</p>
+            <p className="text-[#2d2933] text-sm font-medium mt-0.5">
               {pwaState === 'ios'
                 ? 'Add it to your home screen for a faster, full-screen experience.'
                 : 'Install for quick access — works offline, no app store required.'}
@@ -87,7 +87,7 @@ export default function ForgotPasswordPage() {
             <button
               type="button"
               onClick={() => { pwaInstall(); setInstallModalOpen(false); }}
-              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-3xl text-white font-bold text-sm transition-all"
+              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-3xl text-white font-extrabold text-sm transition-all"
               style={{ background: gradient, boxShadow: gradientShadow }}
             >
               <Download size={16} />
@@ -129,14 +129,14 @@ export default function ForgotPasswordPage() {
                 <Mail size={18} />
               </div>
               <div>
-                <p className="text-white font-bold text-sm">Smart Campus</p>
-                <p className="text-white/75 text-xs">Account recovery</p>
+                <p className="text-white font-extrabold text-sm">Smart Campus</p>
+                <p className="text-white/80 text-xs font-medium">Account recovery</p>
               </div>
             </div>
           </div>
 
-          <h1 className="text-white text-3xl font-bold mb-2">{heading}</h1>
-          <p className="text-white/75 text-sm">{subheading}</p>
+          <h1 className="text-white text-3xl font-black leading-[1.02] tracking-[-0.03em] mb-2">{heading}</h1>
+          <p className="text-white/85 text-sm font-medium">{subheading}</p>
         </div>
 
         <div className="w-full max-w-md mx-auto lg:my-auto px-5 pt-5 pb-8 lg:p-0 lg:py-10 relative z-10">
@@ -154,23 +154,23 @@ export default function ForgotPasswordPage() {
                 <Mail size={18} />
               </div>
               <div>
-                <p className="text-gray-900 font-bold text-sm">Smart Campus</p>
-                <p className="text-gray-500 text-xs">Account recovery</p>
+                <p className="text-[#141414] font-extrabold text-sm">Smart Campus</p>
+                <p className="text-[#2d2933] text-xs font-medium">Account recovery</p>
               </div>
             </div>
           </div>
 
-          <h1 className="hidden lg:block text-gray-900 text-3xl font-bold mb-2">{heading}</h1>
-          <p className="hidden lg:block text-gray-500 text-sm mb-8">{subheading}</p>
+          <h1 className="hidden lg:block text-[#141414] text-3xl font-black leading-[1.02] tracking-[-0.03em] mb-2">{heading}</h1>
+          <p className="hidden lg:block text-[#2d2933] text-sm font-medium mb-8">{subheading}</p>
 
           {sent ? (
             <>
-              <p className="text-gray-500 text-sm mb-8">
+              <p className="text-[#2d2933] text-sm font-medium mb-8">
                 If <strong className="text-gray-700">{email}</strong> is registered, a 6-digit reset code has been sent. It expires in 15 minutes.
               </p>
               <Link
                 href={`/reset-password?email=${encodeURIComponent(email)}`}
-                className="w-full flex items-center justify-center py-3.5 rounded-3xl text-white font-bold text-sm transition-all"
+                className="w-full flex items-center justify-center py-3.5 rounded-3xl text-white font-extrabold text-sm transition-all"
                 style={{ background: gradient, boxShadow: gradientShadow }}
               >
                 Enter reset code
@@ -180,7 +180,7 @@ export default function ForgotPasswordPage() {
             <>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="text-gray-500 text-xs font-semibold uppercase tracking-wider block mb-2">
+                  <label className="text-[#2d2933] text-xs font-bold uppercase tracking-wider block mb-2">
                     Email address
                   </label>
                   <input
@@ -209,7 +209,7 @@ export default function ForgotPasswordPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 rounded-3xl text-white font-bold text-sm transition-all disabled:opacity-50 mt-4"
+                  className="w-full py-3.5 rounded-3xl text-white font-extrabold text-sm transition-all disabled:opacity-50 mt-4"
                   style={{ background: gradient, boxShadow: loading ? 'none' : gradientShadow }}
                 >
                   {loading
@@ -233,7 +233,7 @@ export default function ForgotPasswordPage() {
         <AuthIllustration />
         <div className="absolute inset-0 flex items-center justify-center p-8">
           <div className="max-w-md text-center text-white">
-            <h2 className="text-4xl xl:text-5xl font-bold leading-tight">Account Recovery</h2>
+            <h2 className="text-4xl xl:text-5xl font-black leading-[0.98] tracking-[-0.04em]">Account Recovery</h2>
             <p className="mt-4 text-lg xl:text-xl text-white/85">We&apos;ll email you a 6-digit code to reset your password.</p>
           </div>
         </div>
