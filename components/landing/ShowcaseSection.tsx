@@ -54,13 +54,6 @@ export function ShowcaseSection() {
                 key={label}
                 className="relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] border border-[#e5e4e7] bg-[#fbfbfb] p-5 sm:p-9 lg:p-12"
               >
-                <span
-                  aria-hidden
-                  className={`pointer-events-none absolute -top-28 h-80 w-80 rounded-full bg-[#2563eb]/10 blur-3xl ${
-                    reversed ? '-left-16' : '-right-16'
-                  }`}
-                />
-
                 <div className="relative grid items-center gap-9 md:grid-cols-2 md:gap-14">
                   <Reveal variant={reversed ? 'right' : 'left'} className={reversed ? 'md:order-2' : ''}>
                     <div className="flex flex-wrap items-center gap-2">
@@ -103,11 +96,7 @@ export function ShowcaseSection() {
 
                   <Reveal variant={reversed ? 'left' : 'right'} delay={0.1} className={reversed ? 'md:order-1' : ''}>
                     <div className="relative mx-auto w-full max-w-[540px]">
-                      <div
-                        aria-hidden
-                        className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-[#dbeafe] via-transparent to-[#eff6ff]"
-                      />
-                      <div className="relative overflow-hidden rounded-[1.75rem] border border-[#e5e4e7] bg-gradient-to-br from-[#eff6ff] via-white to-[#f2f1f3] p-3.5 sm:p-5 md:h-[440px] shadow-[0_36px_80px_-44px_rgba(37,99,235,0.55)]">
+                      <div className="relative overflow-hidden rounded-[1.75rem] border border-[#e5e4e7] bg-[#f2f1f3] p-3.5 sm:p-5 md:h-[440px] shadow-[0_28px_70px_-32px_rgba(25,23,28,0.45)]">
                         <FeatureUi id={ui} />
                       </div>
                       <span className="jt-float absolute -bottom-3 -left-2 sm:-left-4 inline-flex max-w-[90%] items-center gap-1.5 rounded-full border border-[#e5e4e7] bg-white px-3 py-2 text-[11px] font-bold text-[#19171c] shadow-[0_14px_30px_-16px_rgba(25,23,28,0.45)]">
