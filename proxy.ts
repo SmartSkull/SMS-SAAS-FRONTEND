@@ -33,6 +33,26 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // ── Smart Campus Student Hub (/hub) ──────────────────────────────────────
+  if (pathname === '/hub' || pathname.startsWith('/hub/')) {
+    const shToken = request.cookies.get('sh_token')?.value;
+    const hubAuthPages = [
+      '/hub/login',
+      '/hub/register',
+      '/hub/verify-email',
+      '/hub/forgot-password',
+      '/hub/reset-password',
+    ];
+    if (hubAuthPages.includes(pathname)) {
+      if (shToken) return NextResponse.redirect(new URL('/hub/dashboard', request.url));
+      return NextResponse.next();
+    }
+    if (pathname.startsWith('/hub/dashboard') && !shToken) {
+      return NextResponse.redirect(new URL('/hub/login', request.url));
+    }
+    return NextResponse.next();
+  }
+
   // Catch malformed /null/* paths (e.g. /null/dashboard from missing school slug)
   if (pathname.startsWith('/null/') || pathname === '/null') {
     const res = NextResponse.redirect(new URL('/login', request.url));
