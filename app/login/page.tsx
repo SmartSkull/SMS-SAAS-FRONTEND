@@ -4,8 +4,9 @@ import { normalizeSchoolLogo, useSelectedSchool } from '@/hooks/useSelectedSchoo
 import { getImageUrl } from '@/lib/api';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
 import { AuthIllustration } from '@/components/ui/AuthIllustration';
+import { VoiceLoginModal } from '@/components/login/VoiceLoginModal';
 import type { Role } from '@/types';
-import { ChevronDown, Download, Eye, EyeOff, GraduationCap, Info, Search, Users, X } from 'lucide-react';
+import { ChevronDown, Download, Eye, EyeOff, GraduationCap, Info, Mic, Search, Users, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -40,6 +41,8 @@ export default function LoginPage() {
   const [showPw, setShowPw] = useState(false);
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [idHintOpen, setIdHintOpen] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [voicePrompted, setVoicePrompted] = useState(false);
   const sugRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
@@ -66,6 +69,16 @@ export default function LoginPage() {
   useEffect(() => {
     setInstallModalOpen(pwaState === 'ready' || pwaState === 'ios');
   }, [pwaState]);
+
+  // Offer the voice assistant once when entering the login page (after any install
+  // prompt is out of the way). It can always be reopened from the "Login with voice
+  // assistant" button on the form.
+  useEffect(() => {
+    if (school && !installModalOpen && !voicePrompted) {
+      setVoicePrompted(true);
+      setVoiceOpen(true);
+    }
+  }, [school, installModalOpen, voicePrompted]);
 
   const installModal = installModalOpen && (pwaState === 'ready' || pwaState === 'ios') ? (
     <div
@@ -449,6 +462,21 @@ export default function LoginPage() {
                 : tab ? `Sign in as ${tab.charAt(0).toUpperCase() + tab.slice(1)}` : 'Sign in'}
             </button>
 
+            {/* Voice Login Button */}
+            <button
+              type="button"
+              onClick={() => setVoiceOpen(true)}
+              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-3xl font-bold text-sm transition-all border mt-2"
+              style={{
+                borderColor: `${primary}40`,
+                color: primary,
+                backgroundColor: `${primary}0a`,
+              }}
+            >
+              <Mic size={16} />
+              Login with voice assistant
+            </button>
+
             {/* Change School Button */}
             <Link
               href="/school"
@@ -479,6 +507,15 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
+
+      <VoiceLoginModal
+        open={voiceOpen}
+        onClose={() => setVoiceOpen(false)}
+        schoolSlug={school.slug}
+        primary={primary}
+        gradient={gradient}
+        shadow={gradientShadow}
+      />
 
       {installModal}
     </div>
