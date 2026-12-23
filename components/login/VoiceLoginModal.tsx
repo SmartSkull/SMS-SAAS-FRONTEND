@@ -38,6 +38,17 @@ function getRecognitionCtor(): (new () => SpeechRecognitionLike) | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
+/**
+ * iOS Safari only lets speech recognition start from a direct user gesture and
+ * shares the audio session with speech synthesis, so listening needs a tap.
+ */
+function isIOSDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  if (/iPad|iPhone|iPod/.test(ua)) return true;
+  return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+}
+
 const FATAL_SPEECH_CODES = ['not-allowed', 'service-not-allowed', 'audio-capture', 'unsupported', 'start-failed'];
 
 const AFRICAN_VOICE_HINTS = [
@@ -78,7 +89,9 @@ function pickAfricanVoice(): SpeechSynthesisVoice | null {
   const labelOf = (v: SpeechSynthesisVoice) => `${v.name || ''} ${v.lang || ''}`.toLowerCase();
 
   const nigerian = voices.find(
-    v => langOf(v) === 'en-ng' || AFRICAN_VOICE_HINTS.some(hint => labelOf(v).includes(hint)),
+    v =>
+      langOf(v) === 'en-ng' ||
+      (langOf(v).startsWith('en') && AFRICAN_VOICE_HINTS.some(hint => labelOf(v).includes(hint))),
   );
   if (nigerian) return nigerian;
 
@@ -195,6 +208,7 @@ export function VoiceLoginModal({ open, onClose, schoolSlug, primary, gradient, 
   const [errorMsg, setErrorMsg] = useState('');
   const [voiceOk, setVoiceOk] = useState(true);
   const [voiceLabel, setVoiceLabel] = useState('');
+  const [awaitingTap, setAwaitingTap] = useState(false);
 
   // Typing fallback
   const [manualName, setManualName] = useState('');
@@ -208,6 +222,7 @@ export function VoiceLoginModal({ open, onClose, schoolSlug, primary, gradient, 
   const openRef = useRef(open);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const selectionRef = useRef<((index: number) => void) | null>(null);
+  const tapRef = useRef<{ resolve: (text: string) => void; reject: (err: unknown) => void } | null>(null);
 
   useEffect(() => {
     openRef.current = open;
@@ -253,6 +268,10 @@ export function VoiceLoginModal({ open, onClose, schoolSlug, primary, gradient, 
     const resolver = selectionRef.current;
     selectionRef.current = null;
     resolver?.(-1);
+    const pendingTap = tapRef.current;
+    tapRef.current = null;
+    pendingTap?.reject(Object.assign(new Error('cancelled'), { code: 'cancelled' }));
+    setAwaitingTap(false);
     cleanupVoice();
   };
 
@@ -263,7 +282,8 @@ export function VoiceLoginModal({ open, onClose, schoolSlug, primary, gradient, 
         return;
       }
       try {
-        window.speechSynthesis.cancel();
+        const synth = window.speechSynthesis;
+        if (synth.speaking || synth.pending) synth.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         const voice = pickAfricanVoice();
         if (voice) {
@@ -283,8 +303,20 @@ export function VoiceLoginModal({ open, onClose, schoolSlug, primary, gradient, 
         };
         utter.onend = done;
         utter.onerror = done;
-        window.speechSynthesis.speak(utter);
-        setTimeout(done, Math.min(14000, 1300 + text.length * 75));
+        // Small delay after cancel helps iOS Safari switch its audio session
+        // from playback (TTS) to speech before the next utterance.
+        setTimeout(() => {
+          if (!isCurrent()) {
+            done();
+            return;
+          }
+          try {
+            synth.speak(utter);
+          } catch {
+            done();
+          }
+        }, 80);
+        setTimeout(done, Math.min(14000, 1400 + text.length * 75));
       } catch {
         resolve();
       }
@@ -347,6 +379,35 @@ export function VoiceLoginModal({ open, onClose, schoolSlug, primary, gradient, 
         finish(() => reject(Object.assign(new Error('start-failed'), { code: 'start-failed' })));
       }
     });
+
+  /**
+   * Captures one utterance. On desktop the mic starts immediately; on iOS the
+   * browser only allows speech recognition to start from a direct tap, so we
+   * wait for the user to press the mic button (handleTapToSpeak starts it).
+   */
+  const captureOnce = (isCurrent: () => boolean): Promise<string> => {
+    if (!isIOSDevice()) return listenOnce();
+    return new Promise<string>((resolve, reject) => {
+      if (!isCurrent()) {
+        reject(Object.assign(new Error('cancelled'), { code: 'cancelled' }));
+        return;
+      }
+      tapRef.current = { resolve, reject };
+      setAwaitingTap(true);
+    });
+  };
+
+  const handleTapToSpeak = () => {
+    const pending = tapRef.current;
+    if (!pending) return;
+    tapRef.current = null;
+    setAwaitingTap(false);
+    setStatus('Listening…');
+    listenOnce().then(
+      text => pending.resolve(text),
+      err => pending.reject(err),
+    );
+  };
 
   const searchStudents = async (query: string): Promise<StudentSuggestion[]> => {
     const res = await api.get<ApiResponse<StudentSuggestion[]>>('/public/students/search', {
@@ -419,6 +480,8 @@ export function VoiceLoginModal({ open, onClose, schoolSlug, primary, gradient, 
   };
 
   const chooseSuggestion = (index: number) => {
+    tapRef.current = null;
+    setAwaitingTap(false);
     const resolver = selectionRef.current;
     selectionRef.current = null;
     resolver?.(index);
@@ -432,7 +495,8 @@ export function VoiceLoginModal({ open, onClose, schoolSlug, primary, gradient, 
   const pickSuggestion = async (matches: StudentSuggestion[], isCurrent: () => boolean): Promise<StudentSuggestion> => {
     setSuggestions(matches);
     setPhase('select');
-    setStatus('Say the number of your name, or tap your name below');
+    const needsTap = isIOSDevice();
+    setStatus(needsTap ? 'Tap the mic and say the number — or tap your name below' : 'Say the number of your name, or tap your name below');
     const list = matches.map((m, i) => `${i + 1}. ${m.firstname} ${m.lastname}`.trim()).join('. ');
     await speak(
       `I found ${matches.length} ${matches.length === 1 ? 'student' : 'students'}. ${list}. Say the number of your name, or tap your name on the screen.`,
@@ -450,14 +514,14 @@ export function VoiceLoginModal({ open, onClose, schoolSlug, primary, gradient, 
           resolve(value);
         };
         selectionRef.current = finish;
-        listenOnce()
+        captureOnce(isCurrent)
           .then(text => finish(parseSelection(text, matches) ?? -1))
           .catch(() => finish(-1));
       });
       if (!isCurrent()) throw Object.assign(new Error('cancelled'), { code: 'cancelled' });
       if (index >= 0 && index < matches.length) return matches[index];
       if (attempt < 2) {
-        setStatus('Say the number of your name, or tap it below');
+        setStatus(needsTap ? 'Tap the mic and say the number — or tap your name below' : 'Say the number of your name, or tap it below');
         await speak('Please say the number of your name, for example number two. Or tap your name.', isCurrent);
       }
     }
@@ -482,11 +546,12 @@ export function VoiceLoginModal({ open, onClose, schoolSlug, primary, gradient, 
 
     let chosen: StudentSuggestion | null = null;
     let nameAttempts = 0;
+    const needsTap = isIOSDevice();
 
-    while (!chosen && isCurrent() && nameAttempts < 3) {
+    while (!chosen && isCurrent() && nameAttempts < 4) {
       nameAttempts++;
       setPhase('searching');
-      setStatus('Listening for your name…');
+      setStatus(needsTap ? 'Tap the mic and say your full name' : 'Listening for your name…');
       if (nameAttempts > 1) {
         await speak('Please say your full name again.', isCurrent);
         if (!isCurrent()) return;
@@ -494,14 +559,21 @@ export function VoiceLoginModal({ open, onClose, schoolSlug, primary, gradient, 
 
       let spokenName = '';
       try {
-        spokenName = (await listenOnce()).trim();
+        spokenName = (await captureOnce(isCurrent)).trim();
       } catch (err) {
         if (FATAL_SPEECH_CODES.includes(errorCode(err))) throw err;
-        await speak("I didn't catch that. Please say your full name.", isCurrent);
+        setStatus(needsTap ? 'Tap the mic and say your full name' : 'Listening for your name…');
+        await speak(
+          needsTap
+            ? "I didn't hear anything. Tap the mic and say your full name."
+            : "I didn't catch that. Please say your full name.",
+          isCurrent,
+        );
         continue;
       }
       if (!isCurrent()) return;
       if (!spokenName) {
+        setStatus(needsTap ? 'Tap the mic and say your full name' : 'Listening for your name…');
         await speak("I didn't hear a name. Please say your full name.", isCurrent);
         continue;
       }
@@ -548,6 +620,7 @@ export function VoiceLoginModal({ open, onClose, schoolSlug, primary, gradient, 
 
     let loggedIn = false;
     let passwordAttempts = 0;
+    const passwordNeedsTap = isIOSDevice();
 
     while (!loggedIn && isCurrent() && passwordAttempts < 3) {
       passwordAttempts++;
@@ -556,13 +629,13 @@ export function VoiceLoginModal({ open, onClose, schoolSlug, primary, gradient, 
         passwordAttempts === 1
           ? `Hello ${firstName}. Please say your surname as your password.`
           : "That didn't match. Please say your surname again.";
-      setStatus('Listening for your surname…');
+      setStatus(passwordNeedsTap ? 'Tap the mic and say your surname' : 'Listening for your surname…');
       await speak(prompt, isCurrent);
       if (!isCurrent()) return;
 
       let heard = '';
       try {
-        heard = (await listenOnce()).trim();
+        heard = (await captureOnce(isCurrent)).trim();
       } catch (err) {
         if (FATAL_SPEECH_CODES.includes(errorCode(err))) throw err;
         continue;
@@ -649,6 +722,7 @@ export function VoiceLoginModal({ open, onClose, schoolSlug, primary, gradient, 
     setSuggestions([]);
     setSelected(null);
     setErrorMsg('');
+    setAwaitingTap(false);
     setManualName('');
     setManualSurname('');
     setManualMatches([]);
@@ -707,7 +781,7 @@ export function VoiceLoginModal({ open, onClose, schoolSlug, primary, gradient, 
 
   if (!open) return null;
 
-  const listening = phase === 'searching' || phase === 'password' || phase === 'select';
+  const listening = !awaitingTap && (phase === 'searching' || phase === 'password' || phase === 'select');
   const busy = phase === 'submitting' || phase === 'success';
 
   const suggestionButton = (s: StudentSuggestion, i: number, onPick: () => void) => {
@@ -915,6 +989,17 @@ export function VoiceLoginModal({ open, onClose, schoolSlug, primary, gradient, 
                   <p className="mt-2 max-w-full truncate rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[10px] font-semibold text-[#6e6e73]">
                     Voice: {voiceLabel}
                   </p>
+                )}
+                {awaitingTap && (
+                  <button
+                    type="button"
+                    onClick={handleTapToSpeak}
+                    className="mt-4 flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-extrabold text-white transition-transform active:scale-95"
+                    style={{ background: gradient, boxShadow: shadow }}
+                  >
+                    <Mic size={18} />
+                    Tap to speak
+                  </button>
                 )}
               </div>
 
