@@ -35,13 +35,12 @@ function StepVisual({ step }: { step: number }) {
   return (
     <div className="hiw-visual">
       <video
-        className="block aspect-video w-full rounded-[1.15rem] bg-black object-contain"
+        className="pointer-events-none block aspect-video w-full select-none rounded-[1.15rem] bg-black object-contain"
         src={video.src}
         autoPlay
         muted
         loop
         playsInline
-        controls
         preload="metadata"
         aria-label={video.label}
       />

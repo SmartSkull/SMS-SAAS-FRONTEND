@@ -120,13 +120,12 @@ export function ShowcaseSection() {
                       <div className={`relative overflow-hidden rounded-[1.75rem] border p-3.5 sm:p-5 ${video ? 'aspect-video' : 'md:h-[440px]'} ${isPayments ? 'pay-frame' : 'border-[#e5e4e7] bg-[#f2f1f3] shadow-[0_28px_70px_-32px_rgba(25,23,28,0.45)]'}`}>
                         {video ? (
                           <video
-                            className="block h-full w-full rounded-[1.2rem] bg-black object-contain"
+                            className="pointer-events-none block h-full w-full select-none rounded-[1.2rem] bg-black object-contain"
                             src={video}
                             autoPlay
                             muted
                             loop
                             playsInline
-                            controls
                             preload="metadata"
                             aria-label={`${label} overview`}
                           />

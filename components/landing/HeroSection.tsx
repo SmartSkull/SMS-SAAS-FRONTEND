@@ -28,13 +28,12 @@ export function HeroSection({ heroRef }: HeroSectionProps) {
         <Reveal delay={0.18}>
           <div className="mt-16 md:mt-20 overflow-hidden rounded-[2rem] bg-[#19171c] shadow-2xl">
             <video
-              className="block aspect-video w-full bg-black object-contain"
+              className="pointer-events-none block aspect-video w-full select-none bg-black object-contain"
               src="/videos/Smart_Campus_Advert_Full.mp4"
               autoPlay
               muted
               loop
               playsInline
-              controls
               preload="metadata"
               aria-label="Smart Campus advert"
             />

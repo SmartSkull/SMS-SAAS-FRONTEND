@@ -67,10 +67,9 @@ export function FAQSection() {
                 muted
                 loop
                 playsInline
-                controls
                 preload="metadata"
                 aria-label="Smart Campus frequently asked questions"
-                className="block aspect-video w-full object-cover"
+                className="pointer-events-none block aspect-video w-full select-none object-cover"
               />
             </div>
           </Reveal>
