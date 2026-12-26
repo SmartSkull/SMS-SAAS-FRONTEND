@@ -1,115 +1,245 @@
 'use client';
-import { ArrowRight, CheckCircle2, GraduationCap, Users, Zap } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { ArrowRight, GraduationCap, Users, Zap } from 'lucide-react';
 import { Reveal } from './Reveal';
-import { SectionHeader } from './SectionHeader';
 
 const STEPS = [
-  { n: '01', t: 'Register your school', d: 'Create your profile — name, logo, brand colors and contact details.', icon: GraduationCap },
-  { n: '02', t: 'Add staff & students',  d: 'Import or manually add records. Assign roles — admin, staff, student.',  icon: Users },
-  { n: '03', t: 'Go live',               d: 'Everyone logs in to their portal. Fees, transport and results — all running.', icon: Zap },
+  {
+    n: 'Step 1',
+    t: 'Register your school',
+    d: 'Create your profile — name, logo, brand colors and contact details.',
+    icon: GraduationCap,
+  },
+  {
+    n: 'Step 2',
+    t: 'Add staff & students',
+    d: 'Import or manually add records. Assign roles — admin, staff, student.',
+    icon: Users,
+  },
+  {
+    n: 'Step 3',
+    t: 'Go live',
+    d: 'Everyone logs in to their portal. Fees, transport and results — all running.',
+    icon: Zap,
+  },
+];
+
+const STEP_VIDEOS = [
+  { src: '/videos/register-school.mp4', label: 'School registration preview' },
+  { src: '/videos/add-staff-students.mp4', label: 'Add staff and students preview' },
+  { src: '/videos/go-live.mp4', label: 'Go live preview' },
 ];
 
 function StepVisual({ step }: { step: number }) {
-  if (step === 0) {
-    return (
-      <div className="flex items-center gap-3 rounded-2xl border border-[#e5e4e7] bg-white p-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#dbeafe] text-[12px] font-black text-[#2563eb]">SC</span>
-        <div className="min-w-0 flex-1 space-y-1.5">
-          <div className="h-2 w-3/4 rounded-full bg-[#e5e4e7]" />
-          <div className="h-2 w-2/5 rounded-full bg-[#f2f1f3]" />
-        </div>
-        <span className="shrink-0 rounded-full bg-[#dbeafe] px-2 py-0.5 text-[10px] font-bold text-[#2563eb]">Live</span>
-      </div>
-    );
-  }
-
-  if (step === 1) {
-    const ROWS = [
-      { label: 'Admin',   tone: 'bg-[#dbeafe] text-[#2563eb]',   w: 'w-2/3' },
-      { label: 'Staff',   tone: 'bg-[#bfdbfe] text-[#1d4ed8]',   w: 'w-1/2' },
-      { label: 'Student', tone: 'bg-[#eff6ff] text-[#2563eb]',   w: 'w-3/5' },
-    ];
-    return (
-      <div className="space-y-2.5 rounded-2xl border border-[#e5e4e7] bg-white p-3">
-        {ROWS.map(({ label, tone, w }) => (
-          <div key={label} className="flex items-center gap-2.5">
-            <span className="h-6 w-6 shrink-0 rounded-full border border-[#e5e4e7] bg-[#fbfbfb]" />
-            <span className={`h-2 rounded-full bg-[#e5e4e7] ${w}`} />
-            <span className={`ml-auto shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${tone}`}>{label}</span>
-          </div>
-        ))}
-      </div>
-    );
-  }
-
+  const video = STEP_VIDEOS[step] ?? STEP_VIDEOS[0];
   return (
-    <div className="grid grid-cols-2 gap-2">
-      <span className="flex items-center gap-1.5 rounded-xl border border-[#e5e4e7] bg-white px-2.5 py-2 text-[11px] font-semibold text-[#19171c]">
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" /> Bus en route
-      </span>
-      <span className="flex items-center gap-1.5 rounded-xl border border-[#e5e4e7] bg-white px-2.5 py-2 text-[11px] font-semibold text-[#19171c]">
-        <CheckCircle2 size={12} className="text-[#2563eb]" /> Fees paid
-      </span>
-      <span className="flex items-center gap-1.5 rounded-xl border border-[#e5e4e7] bg-white px-2.5 py-2 text-[11px] font-semibold text-[#19171c]">
-        <CheckCircle2 size={12} className="text-[#2563eb]" /> Results out
-      </span>
-      <span className="flex items-center gap-1.5 rounded-xl border border-[#e5e4e7] bg-white px-2.5 py-2 text-[11px] font-semibold text-[#19171c]">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#2563eb]" /> 1,200 online
-      </span>
+    <div className="hiw-visual">
+      <video
+        className="block aspect-video w-full rounded-[1.15rem] bg-black object-contain"
+        src={video.src}
+        autoPlay
+        muted
+        loop
+        playsInline
+        controls
+        preload="metadata"
+        aria-label={video.label}
+      />
     </div>
   );
 }
 
-export function HowItWorksSection() {
+function SetupHeader({ compact = false }: { compact?: boolean }) {
   return (
-    <section id="how-it-works" className="py-24 md:py-32 px-4 lg:px-5 bg-white">
-      <div className="max-w-[1280px] mx-auto">
-        <SectionHeader
-          eyebrow="Simple setup"
-          title={<>Up and running in minutes</>}
-          subtitle="Three simple steps to bring your whole school online."
-        />
+    <div className={compact ? 'mb-7 text-center md:mb-9' : 'mb-14 text-center'}>
+      <span className="jt-tag">Simple setup</span>
+      <h2 className="mt-5 text-[clamp(1.95rem,4.3vw,3.9rem)] font-black leading-[0.96] tracking-[-0.045em] text-[#141414] md:mt-6">
+        Up and running in minutes
+      </h2>
+      <p className="mx-auto mt-4 max-w-xl text-[16px] leading-7 font-semibold text-[#2d2933] md:text-[19px] md:leading-8">
+        Three simple steps to bring your whole school online.
+      </p>
+    </div>
+  );
+}
 
-        <div className="grid md:grid-cols-3 gap-4">
-          {STEPS.map(({ n, t, d, icon: Icon }, i) => (
-            <Reveal key={n} delay={i * 0.08} className="relative h-full">
-              <div className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-[#e5e4e7] bg-[#fbfbfb] p-8 transition-all duration-300 hover:-translate-y-1 hover:border-[#bfdbfe] hover:shadow-[0_24px_60px_-28px_rgba(37,99,235,0.35)]">
-                {/* soft blue glow + ghost step number */}
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-[#dbeafe] opacity-60 blur-2xl transition-opacity duration-300 group-hover:opacity-100"
-                />
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute right-6 top-4 select-none text-[68px] font-black leading-none tracking-[-0.05em] text-[#19171c]/[0.05]"
-                >
-                  {n}
-                </span>
+function StepCard({ step, index }: { step: (typeof STEPS)[number]; index: number }) {
+  const Icon = step.icon;
+  return (
+    <article className="hiw-card group relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-[#e5e4e7] bg-white p-5 sm:p-6 md:p-7">
+      <div className="flex items-center justify-between gap-3">
+        <span className="hiw-icon">
+          <Icon size={20} strokeWidth={2.2} />
+        </span>
+        <span className="hiw-step-pill">{step.n}</span>
+      </div>
 
-                <div className="relative flex items-center justify-between">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e5e4e7] bg-white text-[#2563eb] shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:border-[#bfdbfe]">
-                    <Icon size={19} />
-                  </span>
-                </div>
+      <h3 className="mt-5 text-[22px] font-extrabold leading-tight tracking-[-0.025em] text-[#19171c] md:mt-6">
+        {step.t}
+      </h3>
+      <p className="mt-2.5 text-[15px] leading-7 font-medium text-[#2d2933]">{step.d}</p>
 
-                <h3 className="relative mt-8 text-[19px] font-extrabold tracking-[-0.02em] text-[#19171c]">{t}</h3>
-                <p className="relative mt-2 text-[15px] leading-6 text-[#2d2933] font-medium">{d}</p>
+      <div className="mt-auto pt-7">
+        <StepVisual step={index} />
+      </div>
+    </article>
+  );
+}
 
-                <div className="relative mt-auto pt-6">
-                  <StepVisual step={i} />
-                </div>
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
+
+export function HowItWorksSection() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState(0);
+  const [metric, setMetric] = useState({ card: 390, gap: 24 });
+  const [compact, setCompact] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const compactQuery = window.matchMedia('(max-width: 1023px)');
+    const sync = () => {
+      setReducedMotion(motionQuery.matches);
+      setCompact(compactQuery.matches);
+    };
+    sync();
+    motionQuery.addEventListener('change', sync);
+    compactQuery.addEventListener('change', sync);
+    return () => {
+      motionQuery.removeEventListener('change', sync);
+      compactQuery.removeEventListener('change', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    const wrap = wrapRef.current;
+    const track = trackRef.current;
+    if (!wrap || !track) return;
+
+    const measure = () => {
+      const first = track.children[0] as HTMLElement | undefined;
+      if (!first) return;
+      const styles = window.getComputedStyle(track);
+      const rawGap = parseFloat(styles.getPropertyValue('column-gap') || styles.getPropertyValue('gap') || '24');
+      const gap = Number.isFinite(rawGap) ? rawGap : 24;
+      const card = first.offsetWidth;
+      setMetric(prev => (prev.card === card && prev.gap === gap ? prev : { card, gap }));
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(track);
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = wrap.getBoundingClientRect();
+      const scrollable = rect.height - window.innerHeight;
+      const next = scrollable > 0 ? clamp(-rect.top / scrollable) : 0;
+      setProgress(next);
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [reducedMotion]);
+
+  if (reducedMotion) {
+    return (
+      <section id="how-it-works" className="hiw-section relative overflow-hidden py-24 md:py-32 px-4 lg:px-5">
+        <div className="relative z-10 max-w-[1280px] mx-auto">
+          <SetupHeader />
+          <div className="grid gap-5 md:grid-cols-3 lg:gap-6">
+            {STEPS.map((step, i) => (
+              <Reveal key={step.t} delay={i * 0.08} className="relative h-full">
+                <StepCard step={step} index={i} />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const stepDistance = metric.card + metric.gap;
+  const p = progress;
+  const activeStage = p < 0.24 ? 0 : p < 0.64 ? 1 : 2;
+  const trackShift = compact
+    ? stepDistance * (1 - activeStage)
+    : stepDistance * ((STEPS.length - 1 - activeStage) / (STEPS.length - 1));
+
+  const slideStyle = (index: number): CSSProperties => {
+    const visible = index <= activeStage;
+    if (compact) {
+      return {
+        opacity: visible ? 1 : 0,
+        transform: `scale(${visible ? 1 : 0.96})`,
+        pointerEvents: visible ? 'auto' : 'none',
+      };
+    }
+    if (index === 0) return { opacity: 1 };
+    return {
+      opacity: visible ? 1 : 0,
+      transform: visible
+        ? 'translate3d(0, 0, 0) scale(1)'
+        : `translate3d(${stepDistance * 0.28}px, 0, 0) scale(0.94)`,
+      pointerEvents: visible ? 'auto' : 'none',
+    };
+  };
+
+  const arrowOpacity = (index: number) => {
+    if (compact) {
+      if (index === 0) return activeStage === 1 ? 1 : 0;
+      return activeStage === 2 ? 1 : 0;
+    }
+    if (index === 0) return activeStage >= 1 ? 1 : 0;
+    return activeStage >= 2 ? 1 : 0;
+  };
+
+  return (
+    <section id="how-it-works" className="hiw-section relative">
+      <div ref={wrapRef} className="hiw-scroll">
+        <div className="hiw-sticky">
+          <div className="hiw-stage-shell">
+            <SetupHeader compact />
+
+            <div className="hiw-stage">
+              <div
+                ref={trackRef}
+                className="hiw-track"
+                style={{ transform: `translate3d(${trackShift}px, 0, 0)` }}
+              >
+                {STEPS.map((step, i) => (
+                  <div key={step.t} className="hiw-slide" style={slideStyle(i)}>
+                    <StepCard step={step} index={i} />
+                    {i < STEPS.length - 1 && (
+                      <span aria-hidden className="hiw-arrow" style={{ opacity: arrowOpacity(i) }}>
+                        <ArrowRight size={16} />
+                      </span>
+                    )}
+                  </div>
+                ))}
               </div>
+            </div>
 
-              {i < STEPS.length - 1 && (
-                <span
-                  aria-hidden
-                  className="absolute -right-[18px] top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#e5e4e7] bg-white text-[#2563eb] shadow-sm md:flex"
-                >
-                  <ArrowRight size={15} />
-                </span>
-              )}
-            </Reveal>
-          ))}
+            <div className="hiw-scroll-status">
+              <span>{activeStage >= STEPS.length - 1 ? 'All steps ready' : 'Scroll to continue'}</span>
+              <span className="hiw-progress-track" aria-hidden="true">
+                <span style={{ width: `${Math.max(8, p * 100)}%` }} />
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

@@ -60,11 +60,17 @@ export function FAQSection() {
           </div>
 
           <Reveal delay={0.1} className="lg:sticky lg:top-24">
-            <div className="rounded-[2rem] overflow-hidden border border-[#e5e4e7] bg-[#f2f1f3]">
-              <img
-                src="/images/sc3.avif"
-                alt="Smart Campus"
-                className="w-full h-72 lg:h-[460px] object-cover"
+            <div className="rounded-[2rem] overflow-hidden border border-[#e5e4e7] bg-black shadow-[0_28px_70px_-34px_rgba(25,23,28,0.45)]">
+              <video
+                src="/videos/common-questions.mp4"
+                autoPlay
+                muted
+                loop
+                playsInline
+                controls
+                preload="metadata"
+                aria-label="Smart Campus frequently asked questions"
+                className="block aspect-video w-full object-cover"
               />
             </div>
           </Reveal>

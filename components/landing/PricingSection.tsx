@@ -66,7 +66,7 @@ export function PricingSection() {
         <SectionHeader
           eyebrow="Pricing"
           title={<>Plans that <span className="text-[#2563eb]">fit your school</span></>}
-          subtitle="Three simple packages — from smaller schools to large campuses with complex needs. Every plan includes the core Smart Campus portal."
+          subtitle="Three simple packages for every school size."
         />
 
         <div className="grid gap-6 md:grid-cols-3 md:items-stretch">

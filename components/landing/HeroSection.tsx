@@ -1,7 +1,6 @@
 'use client';
 import Link from 'next/link';
 import { Reveal } from './Reveal';
-import { FeatureLineup } from './FeatureLineup';
 
 interface HeroSectionProps {
   heroRef: React.RefObject<HTMLDivElement | null>;
@@ -27,7 +26,19 @@ export function HeroSection({ heroRef }: HeroSectionProps) {
         </Reveal>
 
         <Reveal delay={0.18}>
-          <FeatureLineup />
+          <div className="mt-16 md:mt-20 overflow-hidden rounded-[2rem] bg-[#19171c] shadow-2xl">
+            <video
+              className="block aspect-video w-full bg-black object-contain"
+              src="/videos/Smart_Campus_Advert_Full.mp4"
+              autoPlay
+              muted
+              loop
+              playsInline
+              controls
+              preload="metadata"
+              aria-label="Smart Campus advert"
+            />
+          </div>
         </Reveal>
       </div>
     </section>
