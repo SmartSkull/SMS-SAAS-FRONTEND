@@ -9,10 +9,10 @@ interface HeroSectionProps {
 export function HeroSection({ heroRef }: HeroSectionProps) {
   return (
     <section ref={heroRef} className="relative pt-[68px] bg-white overflow-hidden">
-      <div className="relative z-10 max-w-[1440px] mx-auto px-4 lg:px-5 pt-20 md:pt-28 pb-16 text-center">
+      <div className="relative z-10 max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-5 pt-20 md:pt-28 pb-16 text-center">
         <Reveal delay={0.06}>
-          <h1 className="text-[clamp(2.6rem,10.5vw,7.75rem)] font-black leading-[0.92] tracking-[-0.05em] text-[#141414]">
-            Run your school.<br />The smart way.
+          <h1 className="text-[clamp(3.5rem,15.5vw,7.75rem)] font-black leading-[0.92] tracking-[-0.05em] text-[#141414]">
+            Run your school, <br className="hidden md:inline" />the smart way.
           </h1>
         </Reveal>
 
