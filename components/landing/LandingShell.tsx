@@ -3,7 +3,13 @@ import { useState, useEffect } from 'react';
 import { Navbar } from '@/components/landing/Navbar';
 import { Footer } from '@/components/landing/FooterSection';
 
-export function LandingShell({ children }: { children: React.ReactNode }) {
+export function LandingShell({
+  children,
+  overHero = true,
+}: {
+  children: React.ReactNode;
+  overHero?: boolean;
+}) {
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
   useEffect(() => {
@@ -13,7 +19,7 @@ export function LandingShell({ children }: { children: React.ReactNode }) {
   }, []);
   return (
     <div className="bg-white text-[#19171c] overflow-x-hidden">
-      <Navbar scrolled={scrolled} menu={menu} setMenu={setMenu} overHero />
+      <Navbar scrolled={scrolled} menu={menu} setMenu={setMenu} overHero={overHero} />
       {children}
       <Footer />
     </div>

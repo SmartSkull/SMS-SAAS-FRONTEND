@@ -69,7 +69,7 @@ export function FAQSection() {
                 playsInline
                 preload="metadata"
                 aria-label="Smart Campus frequently asked questions"
-                className="pointer-events-none block aspect-video w-full select-none object-cover"
+                className="pointer-events-none block aspect-[4/3] w-full select-none object-cover sm:aspect-video"
               />
             </div>
           </Reveal>

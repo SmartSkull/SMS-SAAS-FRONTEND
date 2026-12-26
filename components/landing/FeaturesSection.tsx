@@ -14,7 +14,8 @@ const FEATURE_PHOTOS: Record<string, string> = {
   'finance-reports': '/images/sc4.avif',
 };
 
-export function FeaturesSection() {
+export function FeaturesSection({ exclude = [] }: { exclude?: string[] } = {}) {
+  const items = FEATURES.filter(f => !exclude.includes(f.slug));
   return (
     <section className="py-24 md:py-32 px-4 lg:px-5 bg-white">
       <div className="max-w-[1440px] mx-auto">
@@ -25,7 +26,7 @@ export function FeaturesSection() {
         />
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {FEATURES.map(({ slug, label, desc, icon }, i) => (
+          {items.map(({ slug, label, desc, icon }, i) => (
             <Reveal key={label} delay={i * 0.05} className="h-full">
               <Link
                 href={`/features/${slug}`}

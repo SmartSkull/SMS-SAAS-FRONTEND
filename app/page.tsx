@@ -5,6 +5,8 @@ import { HeroSection } from '@/components/landing/HeroSection';
 import { FinalCTA, Footer } from '@/components/landing/FooterSection';
 import { HowItWorksSection } from '@/components/landing/HowItWorksSection';
 import { ShowcaseSection } from '@/components/landing/ShowcaseSection';
+import { HubShowcaseSection } from '@/components/landing/HubShowcaseSection';
+import { CommunitySection } from '@/components/landing/CommunitySection';
 import { PricingSection } from '@/components/landing/PricingSection';
 import { FAQSection } from '@/components/landing/FAQSection';
 import { ContactSection } from '@/components/landing/ContactSection';
@@ -19,6 +21,8 @@ export default function LandingPage() {
       <HeroSection heroRef={heroRef} />
       <ShowcaseSection />
       <HowItWorksSection />
+      <HubShowcaseSection />
+      <CommunitySection />
       <PricingSection />
       <FAQSection />
       <ContactSection sent={sent} form={form} setForm={setForm} submit={submit} />

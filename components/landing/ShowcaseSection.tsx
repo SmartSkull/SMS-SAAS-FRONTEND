@@ -9,6 +9,7 @@ const PAYMENT_STEP_ICONS = [CreditCard, QrCode, History];
 
 const SHOWCASES = [
   {
+    slug: 'academic-management',
     icon: GraduationCap,
     label: 'Academic Management',
     title: 'Results, exams and assignments — all digital',
@@ -19,6 +20,7 @@ const SHOWCASES = [
     badge: { icon: CheckCircle2, text: 'Result published · A1 average' },
   },
   {
+    slug: 'smart-transport',
     icon: Bus,
     label: 'Smart Transport',
     title: 'Parents always know where the bus is',
@@ -29,6 +31,7 @@ const SHOWCASES = [
     badge: { icon: MapPin, text: 'Bus 500m away · Alert sent' },
   },
   {
+    slug: 'online-payments',
     icon: CreditCard,
     label: 'Online Payments',
     title: 'School fees paid in seconds',
@@ -40,7 +43,7 @@ const SHOWCASES = [
   },
 ];
 
-export function ShowcaseSection() {
+export function ShowcaseSection({ detailLinks = false }: { detailLinks?: boolean } = {}) {
   return (
     <section id="features" className="py-20 md:py-32 px-4 lg:px-5 bg-white">
       <div className="max-w-[1440px] mx-auto">
@@ -51,7 +54,7 @@ export function ShowcaseSection() {
         />
 
         <div className="space-y-8 md:space-y-12">
-          {SHOWCASES.map(({ icon: Icon, label, title, desc, points, ui, video, badge }, i) => {
+          {SHOWCASES.map(({ slug, icon: Icon, label, title, desc, points, ui, video, badge }, i) => {
             const reversed = i % 2 === 1;
             const isPayments = ui === 'payments';
             const BadgeIcon = badge.icon;
@@ -107,7 +110,7 @@ export function ShowcaseSection() {
                     )}
 
                     <Link
-                      href="/school"
+                      href={detailLinks ? `/features/${slug}` : '/school'}
                       className={`jt-btn jt-btn-bold jt-btn-sm group mt-8 ${isPayments ? 'pay-cta' : 'jt-btn-violet'}`}
                     >
                       Learn more
@@ -117,10 +120,10 @@ export function ShowcaseSection() {
 
                   <Reveal variant={reversed ? 'left' : 'right'} delay={0.1} className={reversed ? 'md:order-1' : ''}>
                     <div className={`relative mx-auto w-full max-w-[540px] ${isPayments ? 'pay-visual' : ''}`}>
-                      <div className={`relative overflow-hidden rounded-[1.75rem] border p-3.5 sm:p-5 ${video ? 'aspect-video' : 'md:h-[440px]'} ${isPayments ? 'pay-frame' : 'border-[#e5e4e7] bg-[#f2f1f3] shadow-[0_28px_70px_-32px_rgba(25,23,28,0.45)]'}`}>
+                      <div className={`relative overflow-hidden rounded-[1.75rem] border p-3.5 sm:p-5 ${video ? 'aspect-[4/3] sm:aspect-video' : 'md:h-[440px]'} ${isPayments ? 'pay-frame' : 'border-[#e5e4e7] bg-[#f2f1f3] shadow-[0_28px_70px_-32px_rgba(25,23,28,0.45)]'}`}>
                         {video ? (
                           <video
-                            className="pointer-events-none block h-full w-full select-none rounded-[1.2rem] bg-black object-contain"
+                            className="pointer-events-none block h-full w-full select-none rounded-[1.2rem] bg-black object-cover"
                             src={video}
                             autoPlay
                             muted

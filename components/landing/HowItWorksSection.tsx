@@ -35,7 +35,7 @@ function StepVisual({ step }: { step: number }) {
   return (
     <div className="hiw-visual">
       <video
-        className="pointer-events-none block aspect-video w-full select-none rounded-[1.15rem] bg-black object-contain"
+        className="pointer-events-none block aspect-[4/3] w-full select-none rounded-[1.15rem] bg-black object-cover sm:aspect-video"
         src={video.src}
         autoPlay
         muted
@@ -87,7 +87,29 @@ function StepCard({ step, index }: { step: (typeof STEPS)[number]; index: number
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
-export function HowItWorksSection() {
+function StaticHowItWorks() {
+  return (
+    <section id="how-it-works" className="hiw-section relative overflow-hidden py-16 md:py-24 px-4 lg:px-5">
+      <div className="relative z-10 max-w-[1280px] mx-auto">
+        <SetupHeader />
+        <div className="grid gap-5 md:grid-cols-3 lg:gap-6">
+          {STEPS.map((step, i) => (
+            <Reveal key={step.t} delay={i * 0.08} className="relative h-full">
+              <StepCard step={step} index={i} />
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function HowItWorksSection({ staticMode = false }: { staticMode?: boolean } = {}) {
+  if (staticMode) return <StaticHowItWorks />;
+  return <ScrollHowItWorks />;
+}
+
+function ScrollHowItWorks() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);

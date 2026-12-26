@@ -12,7 +12,7 @@ interface NavbarProps {
 const NAV: [string, string][] = [
   ['Campus Explorer', '/campus'],
   ['Features', '/features'],
-  ['Pricing', '/#pricing'],
+  ['Pricing', '/pricing'],
   ['How it works', '/how-it-works'],
   ['Contact', '/reach-us'],
 ];

@@ -76,7 +76,7 @@ export function Footer() {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-10 text-[14px]">
             <div>
               <p className="text-[#19171c] font-extrabold mb-4">Platform</p>
-              {[['Features', '/features'], ['How it works', '/how-it-works'], ['Register', '/school/register']].map(([l, h]) => (
+              {[['Features', '/features'], ['Pricing', '/pricing'], ['How it works', '/how-it-works'], ['Student Hub', '/hub'], ['Register', '/school/register']].map(([l, h]) => (
                 <Link key={l} href={h} className="block py-1.5 text-[#6e6e73] hover:text-[#19171c] transition-colors">{l}</Link>
               ))}
             </div>
@@ -88,7 +88,7 @@ export function Footer() {
             </div>
             <div>
               <p className="text-[#19171c] font-extrabold mb-4">Contact</p>
-              <a href="mailto:email@smartcampus.com.ng" className="block py-1.5 text-[#6e6e73] hover:text-[#19171c] transition-colors">Email us</a>
+              <a href="mailto:enquiries@smartcampusglobal.com.ng" className="block py-1.5 text-[#6e6e73] hover:text-[#19171c] transition-colors">Email us</a>
               <a href="https://wa.me/2347031882197" className="block py-1.5 text-[#6e6e73] hover:text-[#19171c] transition-colors">WhatsApp</a>
               <a href="tel:+2348000000000" className="block py-1.5 text-[#6e6e73] hover:text-[#19171c] transition-colors">Call us</a>
               <a
