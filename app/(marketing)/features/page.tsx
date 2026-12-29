@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Features — Smart Campus', descript
 export default function FeaturesPage() {
   return (
     <LandingShell overHero={false}>
-      <ShowcaseSection detailLinks />
+      <ShowcaseSection />
     </LandingShell>
   );
 }

@@ -155,7 +155,7 @@ function GpsUi() {
           Route A · 12 stops
         </span>
         <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-bold text-[#19171c] shadow-sm">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" /> ETA 2 min
+          <span className="h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse" /> ETA 2 min
         </span>
       </div>
       <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-[#e5e4e7] bg-[#fbfbfb] p-2">
@@ -203,7 +203,7 @@ function PaymentsUi() {
         Pay with Paystack
       </button>
       <div className="mt-auto flex items-center gap-1.5 pt-2">
-        <CheckCircle2 size={11} className="shrink-0 text-emerald-600" />
+        <CheckCircle2 size={11} className="shrink-0 text-blue-600" />
         <span className="truncate text-[9px] font-semibold text-[#2d2933]">Receipt #SM-2841 · ₦40,000 paid · QR</span>
       </div>
     </Frame>
@@ -507,7 +507,7 @@ function TransportUi() {
           Route A · 12 stops
         </span>
         <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-bold text-[#19171c] shadow-sm">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" /> ETA 2 min
+          <span className="h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse" /> ETA 2 min
         </span>
       </div>
 

@@ -215,7 +215,7 @@ export function Chatbot() {
           {/* Header */}
           <div className="bg-blue-600 px-4 py-3 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-green-400" />
+              <span className="w-2 h-2 rounded-full bg-blue-400" />
               <span className="text-white font-semibold text-sm">Smart Campus Assistant</span>
             </div>
             <button onClick={() => setOpen(false)} className="text-white/70 hover:text-white"><X size={16} /></button>

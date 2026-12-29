@@ -726,15 +726,15 @@ a.jt-tag:hover { background: #93c5fd; }
   width: 7px;
   height: 7px;
   border-radius: 9999px;
-  background: #22c55e;
-  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16);
+  background: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
 }
 .pay-pulse-dot::after {
   content: '';
   position: absolute;
   inset: -4px;
   border-radius: inherit;
-  border: 1px solid rgba(34, 197, 94, 0.55);
+  border: 1px solid rgba(37, 99, 235, 0.55);
   animation: payPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 @keyframes payPing {
@@ -795,7 +795,7 @@ a.jt-tag:hover { background: #93c5fd; }
 .pay-step-check {
   margin-left: auto;
   flex-shrink: 0;
-  color: #22c55e;
+  color: #2563eb;
   opacity: 0.85;
 }
 .pay-cta {
@@ -817,8 +817,6 @@ a.jt-tag:hover { background: #93c5fd; }
 .pay-frame {
   position: relative;
   z-index: 1;
-  border-color: #e5e4e7;
-  background: #f2f1f3;
   box-shadow: 0 28px 70px -32px rgba(25, 23, 28, 0.45);
   transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease;
 }
@@ -864,8 +862,8 @@ a.jt-tag:hover { background: #93c5fd; }
   height: 7px;
   flex-shrink: 0;
   border-radius: 9999px;
-  background: #22c55e;
-  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.14);
+  background: #2563eb;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
 }
 .pay-float {
   animation: payFloat 4.6s ease-in-out infinite;
@@ -1011,14 +1009,12 @@ a.jt-tag:hover { background: #93c5fd; }
   justify-content: center;
   gap: 10px;
   overflow: hidden;
-  border: 1px solid #e7e7ea;
   border-radius: 1.5rem;
-  background: linear-gradient(145deg, #fbfbfb 0%, #f5f5f7 100%);
-  padding: 14px;
+  padding: 0;
   transition: border-color 0.35s ease;
 }
 .hiw-card:hover .hiw-visual {
-  border-color: #d7d7db;
+  box-shadow: 0 10px 28px -18px rgba(25, 23, 28, 0.35);
 }
 .hiw-visual-live {
   justify-content: space-between;
@@ -1104,14 +1100,14 @@ a.jt-tag:hover { background: #93c5fd; }
   height: 8px;
   flex-shrink: 0;
   border-radius: 9999px;
-  background: #22c55e;
+  background: #2563eb;
 }
 .hiw-live-dot::after {
   content: '';
   position: absolute;
   inset: -4px;
   border-radius: inherit;
-  border: 1px solid rgba(34, 197, 94, 0.55);
+  border: 1px solid rgba(37, 99, 235, 0.55);
   animation: hiwPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 @keyframes hiwPing {
@@ -1208,7 +1204,7 @@ a.jt-tag:hover { background: #93c5fd; }
   }
   .hiw-visual {
     min-height: 188px;
-    padding: 12px;
+    padding: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1226,4 +1222,128 @@ a.jt-tag:hover { background: #93c5fd; }
   .hiw-visual {
     transition: none !important;
   }
+}
+
+/* ── WhatsApp-inspired landing theme (scoped to .wa-landing) ───────────────── */
+.wa-landing {
+  font-family: "Helvetica Neue", Helvetica, "Segoe UI", Roboto, Arial, sans-serif;
+  color: #111b21;
+  background-color: #f0f2f5;
+  --wa-header: #2563eb;
+  --wa-green: #2563eb;
+  --wa-bright: #3b82f6;
+  --wa-bubble: #dbeafe;
+  --wa-panel: #f0f2f5;
+  --wa-chat: #eef2f7;
+  --wa-ink: #111b21;
+  --wa-muted: #667781;
+  --wa-line: #e9edef;
+}
+
+.wa-landing section.bg-white,
+.wa-landing footer.bg-white {
+  background-color: #f0f2f5;
+}
+
+.wa-landing .jt-tag {
+  background: var(--wa-bubble);
+  color: #1d4ed8;
+  font-weight: 700;
+}
+.wa-landing .jt-tag-dark {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+.wa-landing .jt-btn {
+  border-radius: 9999px;
+  font-weight: 700;
+}
+.wa-landing .jt-btn-violet {
+  background: #2563eb;
+  color: #fff;
+}
+.wa-landing .jt-btn-violet:hover {
+  background: #1d4ed8;
+}
+.wa-landing .jt-btn-outline {
+  background: #fff;
+  color: #2563eb;
+  box-shadow: inset 0 0 0 1px #d1d7db;
+}
+.wa-landing .jt-btn-outline:hover {
+  background: #f0f2f5;
+}
+.wa-landing .jt-btn-dark {
+  background: var(--wa-header);
+  color: #fff;
+}
+.wa-landing .jt-btn-dark:hover {
+  background: #1d4ed8;
+}
+
+/* Neutral surface remaps for the blue landing theme */
+.wa-landing [class*="bg-[#fbfbfb]"] {
+  background-color: #ffffff;
+}
+.wa-landing [class*="border-[#e5e4e7]"],
+.wa-landing [class*="border-[#f2f1f3]"] {
+  border-color: #e9edef;
+}
+.wa-landing [class*="bg-[#19171c]"] {
+  background-color: #1e3a8a;
+}
+.wa-landing [class*="hover:bg-[#2d2933]"]:hover {
+  background-color: #1d4ed8;
+}
+.wa-landing [class*="bg-[#f2f1f3]"] {
+  background-color: #eef2f7;
+}
+.wa-landing [class*="text-[#141414]"],
+.wa-landing [class*="text-[#19171c]"] {
+  color: #111b21;
+}
+.wa-landing [class*="text-[#2d2933]"] {
+  color: #3b4a54;
+}
+.wa-landing [class*="text-[#6e6e73]"],
+.wa-landing [class*="text-[#97979b]"] {
+  color: #667781;
+}
+.wa-landing [class*="focus:border-[#2563eb]"]:focus {
+  border-color: #2563eb;
+}
+.wa-landing [class*="focus:ring-[#2563eb]"]:focus {
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16);
+}
+
+/* WhatsApp-style chat header bar and message bubbles (blue theme) */
+.wa-chatbar {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: #2563eb;
+  color: #fff;
+  padding: 0.55rem 0.85rem;
+}
+.wa-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.82rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  box-shadow: 0 1px 1px rgba(11, 20, 26, 0.1);
+}
+.wa-bubble-in {
+  border-radius: 1rem 1rem 1rem 0.2rem;
+  background: #fff;
+  color: #111b21;
+}
+.wa-bubble-out {
+  border-radius: 1rem 1rem 0.2rem 1rem;
+  background: #dbeafe;
+  color: #111b21;
 }

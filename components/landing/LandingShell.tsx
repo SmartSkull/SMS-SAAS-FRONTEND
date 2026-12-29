@@ -18,7 +18,7 @@ export function LandingShell({
     return () => window.removeEventListener('scroll', fn);
   }, []);
   return (
-    <div className="bg-white text-[#19171c] overflow-x-hidden">
+    <div className="wa-landing bg-[#f0f2f5] text-[#111b21] overflow-x-hidden">
       <Navbar scrolled={scrolled} menu={menu} setMenu={setMenu} overHero={overHero} />
       {children}
       <Footer />

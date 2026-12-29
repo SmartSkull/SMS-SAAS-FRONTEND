@@ -60,7 +60,7 @@ export function FAQSection() {
           </div>
 
           <Reveal delay={0.1} className="lg:sticky lg:top-24">
-            <div className="rounded-[2rem] overflow-hidden border border-[#e5e4e7] bg-black shadow-[0_28px_70px_-34px_rgba(25,23,28,0.45)]">
+            <div className="overflow-hidden rounded-[2rem] shadow-[0_28px_70px_-34px_rgba(11,20,26,0.4)]">
               <video
                 src="/videos/common-questions.mp4"
                 autoPlay
@@ -69,7 +69,7 @@ export function FAQSection() {
                 playsInline
                 preload="metadata"
                 aria-label="Smart Campus frequently asked questions"
-                className="pointer-events-none block aspect-[4/3] w-full select-none object-cover sm:aspect-video"
+                className="pointer-events-none block aspect-[4/3] w-full select-none bg-black object-cover sm:aspect-video"
               />
             </div>
           </Reveal>
