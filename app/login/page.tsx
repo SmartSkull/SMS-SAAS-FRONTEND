@@ -32,7 +32,7 @@ const DEFAULT_PANEL = { title: 'Welcome to Smart Campus', subtitle: 'Select your
 
 export default function LoginPage() {
   const { tab, switchTab, loading, form, setForm, loginId, setLoginId, suggestions, showSug, setShowSug, handleIdChange, handleSubmit } = useLogin();
-  const { school } = useSelectedSchool();
+  const { school, loading: schoolLoading } = useSelectedSchool();
   const { state: pwaState, install: pwaInstall } = usePWAInstall();
   // Follow the school's selected brand colour (indigo fallback until a school is chosen).
   const primary = school?.primaryColor || '#4f46e5';
@@ -136,6 +136,15 @@ export default function LoginPage() {
       </div>
     </div>
   ) : null;
+
+  if (schoolLoading) {
+    return (
+      <div
+        className="min-h-screen w-full"
+        style={{ backgroundColor: 'var(--school-primary, #ffffff)' }}
+      />
+    );
+  }
 
   if (!school) {
     return (

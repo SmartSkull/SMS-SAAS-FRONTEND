@@ -19,7 +19,7 @@ export default function ForgotPasswordPage() {
   const [error, setError] = useState('');
   const { state: pwaState, install: pwaInstall } = usePWAInstall();
   // Follow the school's selected brand colour (indigo fallback until a school is chosen).
-  const { school } = useSelectedSchool();
+  const { school, loading: schoolLoading } = useSelectedSchool();
   const primary = school?.primaryColor || '#4f46e5';
   const gradient = `linear-gradient(135deg, ${primary} 0%, ${primary}b3 100%)`;
   const heroGradient = `linear-gradient(160deg, ${primary} 0%, color-mix(in srgb, ${primary} 62%, #000) 100%)`;
@@ -35,6 +35,15 @@ export default function ForgotPasswordPage() {
   useEffect(() => {
     setInstallModalOpen(pwaState === 'ready' || pwaState === 'ios');
   }, [pwaState]);
+
+  if (schoolLoading) {
+    return (
+      <div
+        className="min-h-screen w-full"
+        style={{ backgroundColor: 'var(--school-primary, #ffffff)' }}
+      />
+    );
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

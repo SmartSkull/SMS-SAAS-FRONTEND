@@ -15,7 +15,7 @@ const INPUT_STYLE: React.CSSProperties = {
 
 export default function SchoolSearchPage() {
   const router = useRouter();
-  const { school: currentSchool } = useSelectedSchool();
+  const { school: currentSchool, loading: schoolLoading } = useSelectedSchool();
   // Follow the school's selected brand colour (indigo fallback until a school is chosen).
   const primary = currentSchool?.primaryColor || '#4f46e5';
   const gradient = `linear-gradient(135deg, ${primary} 0%, ${primary}b3 100%)`;
@@ -46,6 +46,15 @@ export default function SchoolSearchPage() {
     saveSelectedSchool(school);
     router.push('/login');
   };
+
+  if (schoolLoading) {
+    return (
+      <div
+        className="min-h-screen w-full"
+        style={{ backgroundColor: 'var(--school-primary, #ffffff)' }}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen w-full flex bg-white">

@@ -22,12 +22,16 @@ export function readSelectedSchool(): SchoolProfile | null {
 export function saveSelectedSchool(school: SchoolProfile) {
   if (typeof window === 'undefined') return;
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(school));
+  if (school.primaryColor) {
+    document.documentElement.style.setProperty('--school-primary', school.primaryColor);
+  }
   window.dispatchEvent(new CustomEvent('school:selected', { detail: school }));
 }
 
 export function clearSelectedSchool() {
   if (typeof window === 'undefined') return;
   window.localStorage.removeItem(STORAGE_KEY);
+  document.documentElement.style.removeProperty('--school-primary');
   window.dispatchEvent(new CustomEvent('school:selected', { detail: null }));
 }
 
