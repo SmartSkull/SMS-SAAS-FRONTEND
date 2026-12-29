@@ -25,9 +25,9 @@ const STEPS = [
 ];
 
 const STEP_VIDEOS = [
-  { src: '/videos/register-school.mp4', label: 'School registration preview' },
-  { src: '/videos/add-staff-students.mp4', label: 'Add staff and students preview' },
-  { src: '/videos/go-live.mp4', label: 'Go live preview' },
+  { src: '/videos/register-school-text.mp4', label: 'School registration preview' },
+  { src: '/videos/add-staff-students-text.mp4', label: 'Add staff and students preview' },
+  { src: '/videos/go-live-text.mp4', label: 'Go live preview' },
 ];
 
 function StepVisual({ step }: { step: number }) {
@@ -35,7 +35,7 @@ function StepVisual({ step }: { step: number }) {
   return (
     <div className="hiw-visual">
       <video
-        className="pointer-events-none block aspect-[4/3] w-full select-none rounded-[1.15rem] bg-black object-cover sm:aspect-video"
+        className="pointer-events-none block aspect-video w-full select-none rounded-[1.15rem] object-cover"
         src={video.src}
         autoPlay
         muted
@@ -62,26 +62,11 @@ function SetupHeader({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function StepCard({ step, index }: { step: (typeof STEPS)[number]; index: number }) {
-  const Icon = step.icon;
+function StepCard({ index }: { index: number }) {
   return (
-    <article className="hiw-card group relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-[#e5e4e7] bg-white p-5 sm:p-6 md:p-7">
-      <div className="flex items-center justify-between gap-3">
-        <span className="hiw-icon">
-          <Icon size={20} strokeWidth={2.2} />
-        </span>
-        <span className="hiw-step-pill">{step.n}</span>
-      </div>
-
-      <h3 className="mt-5 text-[22px] font-extrabold leading-tight tracking-[-0.025em] text-[#19171c] md:mt-6">
-        {step.t}
-      </h3>
-      <p className="mt-2.5 text-[15px] leading-7 font-medium text-[#2d2933]">{step.d}</p>
-
-      <div className="mt-auto pt-7">
-        <StepVisual step={index} />
-      </div>
-    </article>
+    <div className="flex h-full flex-col justify-center">
+      <StepVisual step={index} />
+    </div>
   );
 }
 
@@ -90,12 +75,12 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 function StaticHowItWorks() {
   return (
     <section id="how-it-works" className="hiw-section relative overflow-hidden py-16 md:py-24 px-4 lg:px-5">
-      <div className="relative z-10 max-w-[1280px] mx-auto">
+      <div className="relative z-10 max-w-[1440px] mx-auto">
         <SetupHeader />
-        <div className="grid gap-5 md:grid-cols-3 lg:gap-6">
+        <div className="grid gap-4 md:grid-cols-3 lg:gap-5">
           {STEPS.map((step, i) => (
             <Reveal key={step.t} delay={i * 0.08} className="relative h-full">
-              <StepCard step={step} index={i} />
+              <StepCard index={i} />
             </Reveal>
           ))}
         </div>
@@ -184,7 +169,7 @@ function ScrollHowItWorks() {
           <div className="grid gap-5 md:grid-cols-3 lg:gap-6">
             {STEPS.map((step, i) => (
               <Reveal key={step.t} delay={i * 0.08} className="relative h-full">
-                <StepCard step={step} index={i} />
+                <StepCard index={i} />
               </Reveal>
             ))}
           </div>
@@ -243,7 +228,7 @@ function ScrollHowItWorks() {
               >
                 {STEPS.map((step, i) => (
                   <div key={step.t} className="hiw-slide" style={slideStyle(i)}>
-                    <StepCard step={step} index={i} />
+                    <StepCard index={i} />
                     {i < STEPS.length - 1 && (
                       <span aria-hidden className="hiw-arrow" style={{ opacity: arrowOpacity(i) }}>
                         <ArrowRight size={16} />

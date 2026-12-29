@@ -913,7 +913,7 @@ a.jt-tag:hover { background: #93c5fd; }
 .hiw-stage-shell {
   display: flex;
   width: 100%;
-  max-width: 1280px;
+  max-width: 1440px;
   margin: 0 auto;
   flex-direction: column;
   align-items: center;
@@ -926,8 +926,8 @@ a.jt-tag:hover { background: #93c5fd; }
   overflow: hidden;
   padding: 12px 0;
   margin: -12px 0;
-  --hiw-card-w: clamp(300px, 27vw, 390px);
-  --hiw-gap: 24px;
+  --hiw-card-w: clamp(320px, 29vw, 460px);
+  --hiw-gap: 20px;
 }
 .hiw-track {
   display: flex;
