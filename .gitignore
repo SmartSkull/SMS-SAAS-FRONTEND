@@ -20,10 +20,6 @@
 # production
 /build
 
-# cloudflare
-/.open-next/
-/.wrangler/
-
 # misc
 .DS_Store
 *.pem
