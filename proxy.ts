@@ -14,7 +14,7 @@ function clearAuthCookies(res: NextResponse) {
   return res;
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get('gka_token')?.value;
   const role = request.cookies.get('gka_role')?.value;
@@ -94,6 +94,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  runtime: 'experimental-edge',
   matcher: ['/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|assets|images|videos).*)'],
 };
